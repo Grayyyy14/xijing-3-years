@@ -14,7 +14,6 @@
     let line = '';
     let lineCount = 0;
     let curY = y;
-
     for (let i = 0; i < chars.length; i++) {
       const testLine = line + chars[i];
       if (ctx.measureText(testLine).width > maxWidth && line !== '') {
@@ -37,7 +36,7 @@
     return curY;
   }
 
-  function renderPosterCanvas(state, ending, unlockedCount, totalEndings) {
+  function renderPosterCanvas(run, act, ending, meta, totalEndings) {
     const W = 750;
     const H = 1120;
     const canvas = document.createElement('canvas');
@@ -45,216 +44,169 @@
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // Background
     const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
     if (ending.tier === 'ssr') {
       bgGrad.addColorStop(0, '#141B29');
-      bgGrad.addColorStop(1, '#261C12');
+      bgGrad.addColorStop(1, '#2B1F0F');
     } else if (ending.tier === 'sr') {
-      bgGrad.addColorStop(0, '#132422');
-      bgGrad.addColorStop(1, '#1A1F2B');
+      bgGrad.addColorStop(0, '#132624');
+      bgGrad.addColorStop(1, '#1B2030');
     } else {
-      bgGrad.addColorStop(0, '#1C1E24');
-      bgGrad.addColorStop(1, '#2B2F3A');
+      bgGrad.addColorStop(0, '#191C24');
+      bgGrad.addColorStop(1, '#292D3A');
     }
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle decorative snow dots
-    ctx.fillStyle = 'rgba(255,255,255,0.06)';
-    for (let i = 0; i < 36; i++) {
-      const rx = (i * 97) % W;
-      const ry = (i * 151) % 340;
-      const rr = (i % 4) + 2;
-      ctx.beginPath();
-      ctx.arc(rx, ry, rr, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Header tag
+    // Header pill
     ctx.fillStyle = 'rgba(255,255,255,0.12)';
-    drawRoundRect(ctx, 48, 44, 300, 42, 21);
+    drawRoundRect(ctx, 44, 42, 370, 44, 22);
     ctx.fill();
-    ctx.fillStyle = '#D8E2EC';
-    ctx.font = '600 21px "Microsoft YaHei", "PingFang SC", sans-serif';
-    ctx.fillText('西京三年 · 官方生存鉴定报告', 70, 72);
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = '600 20px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText(`第 ${run.timelineId} 平行时空 · 爬塔鉴定战报`, 68, 71);
 
-    // Rarity badge
     const badgeColor =
-      ending.tier === 'ssr'
-        ? '#F5B041'
-        : ending.tier === 'sr'
-        ? '#38B2AC'
-        : ending.tier === 'r'
-        ? '#63B3ED'
-        : '#F56565';
+      ending.tier === 'ssr' ? '#F5B041' : ending.tier === 'sr' ? '#38B2AC' : ending.tier === 'r' ? '#63B3ED' : '#F56565';
     ctx.fillStyle = badgeColor;
-    drawRoundRect(ctx, W - 246, 44, 198, 42, 21);
+    drawRoundRect(ctx, W - 246, 42, 202, 44, 22);
     ctx.fill();
     ctx.fillStyle = '#111827';
     ctx.font = 'bold 20px "Microsoft YaHei", "PingFang SC", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(ending.badge, W - 147, 72);
+    ctx.fillText(ending.badge, W - 145, 71);
     ctx.textAlign = 'left';
 
-    // White main card
+    // White Card
     ctx.fillStyle = '#FFFFFF';
-    drawRoundRect(ctx, 40, 114, W - 80, 916, 28);
+    drawRoundRect(ctx, 38, 112, W - 76, 922, 28);
     ctx.fill();
-
-    // Top accent strip inside card
     ctx.fillStyle = badgeColor;
-    drawRoundRect(ctx, 40, 114, W - 80, 12, 6);
+    drawRoundRect(ctx, 38, 112, W - 76, 12, 6);
     ctx.fill();
 
-    // Pixel Junjie Portrait & Title
-    const poseMap = {
-      emperor_ascension: 'emperor',
-      true_ending: 'pay',
-      good_ending: 'study',
-      frost_god_ending: 'freeze',
-      depressed_ending: 'freeze',
-      toolman_ending: 'type_one',
-      pie_king_ending: 'pie',
-      bankrupt_ending: 'sweat',
-      ktv_slap_ending: 'sweat',
-      zilong_2_ending: 'freeze',
-      isolated_ending: 'sweat',
-      unemployed_ending: 'sweat'
-    };
-    const pose = poseMap[ending.id] || 'idle';
+    // Pixel Junjie portrait
     if (global.XIJING && global.XIJING.renderJunjieToCanvas) {
       ctx.fillStyle = '#E8F2EC';
-      drawRoundRect(ctx, 72, 146, 86, 86, 16);
+      drawRoundRect(ctx, 70, 146, 92, 92, 18);
       ctx.fill();
-      global.XIJING.renderJunjieToCanvas(ctx, 75, 149, 80, pose, 0);
-    } else {
-      ctx.font = '64px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-      ctx.fillText(ending.emoji, 76, 206);
+      global.XIJING.renderJunjieToCanvas(ctx, 76, 152, 80, ending.pose || 'idle', act ? act.outfit : 'xijing');
     }
 
     ctx.fillStyle = '#111827';
-    ctx.font = 'bold 34px "Microsoft YaHei", "PingFang SC", sans-serif';
-    const afterTitleY = wrapText(ctx, `《${ending.title}》`, 174, 178, 495, 44, 2);
+    ctx.font = 'bold 32px "Microsoft YaHei", "PingFang SC", sans-serif';
+    const afterTitleY = wrapText(ctx, `${ending.emoji} 《${ending.title}》`, 178, 178, 496, 42, 2);
 
     ctx.fillStyle = '#6B7280';
-    ctx.font = '500 22px "Microsoft YaHei", "PingFang SC", sans-serif';
-    const endDate = global.XIJING.formatMonth(state.month);
-    ctx.fillText(`存活：${state.month} / 36 个月（止步 ${endDate}）`, 76, Math.max(afterTitleY + 26, 256));
+    ctx.font = '500 21px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText(
+      `到达：${act ? act.name : '终章'} · 共闯过 ${run.totalFloorsCleared} / 35 层`,
+      70,
+      Math.max(afterTitleY + 26, 266)
+    );
 
-    // Quote Box (WeChat green tint)
-    const quoteTop = 286;
+    // Quote Box
     ctx.fillStyle = '#F2F9EE';
-    drawRoundRect(ctx, 72, quoteTop, W - 144, 126, 16);
+    drawRoundRect(ctx, 68, 292, W - 136, 122, 16);
     ctx.fill();
     ctx.strokeStyle = '#95EC69';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.fillStyle = '#07C160';
-    ctx.font = 'bold 20px "Microsoft YaHei", "PingFang SC", sans-serif';
-    ctx.fillText('年度语录 · 11', 96, quoteTop + 34);
+    ctx.font = 'bold 19px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText('平行时空语录 · 石俊杰 (11)', 92, 326);
 
     ctx.fillStyle = '#1F2937';
-    ctx.font = 'italic 23px "Microsoft YaHei", "PingFang SC", sans-serif';
-    wrapText(ctx, `“${ending.quote}”`, 96, quoteTop + 72, W - 192, 32, 2);
+    ctx.font = 'italic 22px "Microsoft YaHei", "PingFang SC", sans-serif';
+    wrapText(ctx, `“${ending.quote}”`, 92, 362, W - 184, 30, 2);
 
     // Summary
     ctx.fillStyle = '#374151';
-    ctx.font = '400 23px "Microsoft YaHei", "PingFang SC", sans-serif';
-    wrapText(ctx, ending.summary, 76, 454, W - 152, 34, 5);
+    ctx.font = '400 22px "Microsoft YaHei", "PingFang SC", sans-serif';
+    wrapText(ctx, ending.summary, 70, 456, W - 140, 33, 5);
 
     // Divider
     ctx.strokeStyle = '#E5E7EB';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(72, 646);
-    ctx.lineTo(W - 72, 646);
+    ctx.moveTo(68, 642);
+    ctx.lineTo(W - 68, 642);
     ctx.stroke();
 
-    // 4 core stats grid
+    // 4 Core Stats
     const stats = [
-      { label: '💰 最终余额', val: global.XIJING.formatMoney(state.money), pct: Math.max(0, Math.min(100, (state.money / 35000) * 100)), color: '#07C160' },
-      { label: '👑 皇帝尊严', val: `${state.dignity} / 100`, pct: state.dignity, color: '#F59E0B' },
-      { label: '🤝 社交安全感', val: `${state.social} / 100`, pct: state.social, color: '#3B82F6' },
-      { label: '📘 初会/实力', val: `${state.study} / 100${state.chuhuiCertified ? ' (持证)' : ''}`, pct: state.study, color: '#8B5CF6' }
+      { label: '💰 最终余额', val: global.XIJING.formatMoney(run.money), pct: Math.max(0, Math.min(100, (run.money / 25000) * 100)), color: '#07C160' },
+      { label: '👑 尊严心态', val: `${run.dignity} / ${run.maxDignity}`, pct: (run.dignity / run.maxDignity) * 100, color: '#F59E0B' },
+      { label: '🤝 社交安全', val: `${run.social} / 100`, pct: run.social, color: '#3B82F6' },
+      { label: '📘 初会实力', val: `${run.study}${run.chuhuiCertified ? ' (持证)' : ''}`, pct: run.study, color: '#8B5CF6' }
     ];
 
     stats.forEach((s, idx) => {
       const col = idx % 2;
       const row = Math.floor(idx / 2);
-      const sx = 72 + col * 314;
-      const sy = 674 + row * 94;
-
+      const sx = 68 + col * 316;
+      const sy = 670 + row * 94;
       ctx.fillStyle = '#F9FAFB';
-      drawRoundRect(ctx, sx, sy, 292, 78, 14);
+      drawRoundRect(ctx, sx, sy, 298, 78, 14);
       ctx.fill();
-
       ctx.fillStyle = '#4B5563';
-      ctx.font = '600 20px "Microsoft YaHei", "PingFang SC", sans-serif';
+      ctx.font = '600 19px "Microsoft YaHei", sans-serif';
       ctx.fillText(s.label, sx + 16, sy + 30);
-
       ctx.fillStyle = '#111827';
-      ctx.font = 'bold 21px "Microsoft YaHei", "PingFang SC", sans-serif';
+      ctx.font = 'bold 20px "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'right';
-      ctx.fillText(s.val, sx + 276, sy + 30);
+      ctx.fillText(s.val, sx + 282, sy + 30);
       ctx.textAlign = 'left';
-
-      // Progress track
       ctx.fillStyle = '#E5E7EB';
-      drawRoundRect(ctx, sx + 16, sy + 48, 260, 12, 6);
+      drawRoundRect(ctx, sx + 16, sy + 48, 266, 12, 6);
       ctx.fill();
-
       ctx.fillStyle = s.color;
-      drawRoundRect(ctx, sx + 16, sy + 48, Math.max(10, (260 * s.pct) / 100), 12, 6);
+      drawRoundRect(ctx, sx + 16, sy + 48, Math.max(10, (266 * s.pct) / 100), 12, 6);
       ctx.fill();
     });
 
-    // Hidden counters row
+    // Bottom badges
     const badges = [
-      { title: '🫓 欠兄弟大饼', val: `${state.pie} 张` },
-      { title: '🥶 空教室打卡', val: `${state.frost} 夜` },
-      { title: '🏆 结局收集度', val: `${unlockedCount} / ${totalEndings}` }
+      { title: '🎒 遗物构筑', val: `${run.relics.length} 件` },
+      { title: '🫓 欠兄弟大饼', val: `${run.pie} 张` },
+      { title: '✨ 获记忆碎片', val: `+${run.earnedShards}` }
     ];
     badges.forEach((b, idx) => {
-      const bx = 72 + idx * 208;
-      const by = 884;
+      const bx = 68 + idx * 210;
+      const by = 882;
       ctx.fillStyle = '#F3F4F6';
-      drawRoundRect(ctx, bx, by, 192, 92, 16);
+      drawRoundRect(ctx, bx, by, 194, 92, 16);
       ctx.fill();
-
       ctx.fillStyle = '#6B7280';
-      ctx.font = '500 19px "Microsoft YaHei", "PingFang SC", sans-serif';
+      ctx.font = '500 18px "Microsoft YaHei", sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(b.title, bx + 96, by + 34);
-
+      ctx.fillText(b.title, bx + 97, by + 34);
       ctx.fillStyle = '#111827';
-      ctx.font = 'bold 28px "Microsoft YaHei", "PingFang SC", sans-serif';
-      ctx.fillText(b.val, bx + 96, by + 74);
+      ctx.font = 'bold 28px "Microsoft YaHei", sans-serif';
+      ctx.fillText(b.val, bx + 97, by + 74);
     });
     ctx.textAlign = 'left';
 
-    // Footer
     ctx.fillStyle = '#9CA3AF';
-    ctx.font = '500 20px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.font = '500 19px "Microsoft YaHei", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('《西京三年：零下三度的皇帝》 · 新石溪荣誉出品', W / 2, 1076);
+    ctx.fillText(`《零下三度的皇帝 v2.0 · 平行时空爬塔》 · 结局图鉴 ${meta.unlockedEndings.length}/${totalEndings}`, W / 2, 1078);
     ctx.textAlign = 'left';
 
     return canvas;
   }
 
-  function buildShareText(state, ending, unlockedCount, totalEndings) {
-    const endDate = global.XIJING.formatMonth(state.month);
-    const cert = state.chuhuiCertified ? '✅已拿初会证' : '❌未过初会';
+  function buildShareText(run, act, ending, meta, totalEndings) {
+    const cert = run.chuhuiCertified ? '✅已拿初会证' : '❌未过初会';
     return [
-      `【西京三年：零下三度的皇帝 · 生存鉴定】`,
+      `【零下三度的皇帝 v2.0 · 第${run.timelineId}平行时空战报】`,
       `🏆 达成结局：《${ending.title}》（${ending.badge}）`,
-      `📅 存活时长：${state.month}/36个月（止步${endDate}）`,
-      `💰 余额 ${global.XIJING.formatMoney(state.money)} ｜ 👑 尊严 ${state.dignity} ｜ 🤝 社交 ${state.social} ｜ 📘 实力 ${state.study} (${cert})`,
-      `🫓 欠兄弟请客大饼：${state.pie}张 ｜ 🥶 空教室打卡：${state.frost}夜`,
+      `🗼 爬塔进度：${act ? act.name : '终章'} · 闯过 ${run.totalFloorsCleared}/35 层`,
+      `💰 余额 ${global.XIJING.formatMoney(run.money)} ｜ 👑 尊严 ${run.dignity}/${run.maxDignity} ｜ 📘 实力 ${run.study}(${cert})`,
+      `🎒 携带遗物：${run.relics.length}件 ｜ 🫓 欠大饼：${run.pie}张 ｜ ✨ 结算记忆碎片：+${run.earnedShards}`,
       `💬 年度语录：“${ending.quote}”`,
-      `📚 结局图鉴进度：${unlockedCount}/${totalEndings} —— 来新石溪比比你能熬几个月！`
+      `📚 结局图鉴：${meta.unlockedEndings.length}/${totalEndings} —— 来新石溪比比谁先通关鼓山班长和西京心魔！`
     ].join('\n');
   }
 

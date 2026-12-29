@@ -1,31 +1,33 @@
 (function (global) {
   const XIJING = global.XIJING || {};
 
-  async function loadGameData() {
-    // Prefer fetching live JSON when served over http(s) so群友 can hot-edit events.json;
-    // gracefully fall back to window.XIJING_DATA when double-clicked via file://.
+  async function loadAllData() {
     if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
       try {
-        const [evRes, qteRes, endRes] = await Promise.all([
+        const [a, e, c, r, q, end] = await Promise.all([
+          fetch('src/data/acts.json', { cache: 'no-store' }),
           fetch('src/data/events.json', { cache: 'no-store' }),
+          fetch('src/data/combat.json', { cache: 'no-store' }),
+          fetch('src/data/relics.json', { cache: 'no-store' }),
           fetch('src/data/qte.json', { cache: 'no-store' }),
           fetch('src/data/endings.json', { cache: 'no-store' })
         ]);
-        if (evRes.ok && qteRes.ok && endRes.ok) {
+        if (a.ok && e.ok && c.ok && r.ok && q.ok && end.ok) {
           return {
-            events: await evRes.json(),
-            qte: await qteRes.json(),
-            endings: await endRes.json()
+            acts: await a.json(),
+            events: await e.json(),
+            combat: await c.json(),
+            relics: await r.json(),
+            qte: await q.json(),
+            endings: await end.json()
           };
         }
       } catch (err) {
-        // Fall through to bundled offline data
+        // Fallback to offline bundle
       }
     }
-    if (global.XIJING_DATA) {
-      return global.XIJING_DATA;
-    }
-    throw new Error('无法加载游戏数据文件（请运行 sync-data.ps1 或使用本地服务器打开）。');
+    if (global.XIJING_DATA) return global.XIJING_DATA;
+    throw new Error('游戏数据加载失败');
   }
 
   function showToast(icon, text) {
@@ -33,40 +35,39 @@
     if (!stack) return;
     const item = document.createElement('div');
     item.className = 'toast-item';
-    item.innerHTML = `<span style="font-size:16px">${icon}</span><span>${text}</span>`;
+    item.innerHTML = `<span style="font-size:15px">${icon}</span><span>${text}</span>`;
     stack.appendChild(item);
     setTimeout(() => {
-      item.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+      item.style.transition = 'opacity 0.25s ease';
       item.style.opacity = '0';
-      item.style.transform = 'translateY(-8px)';
-      setTimeout(() => item.remove(), 300);
-    }, 2600);
+      setTimeout(() => item.remove(), 260);
+    }, 2500);
   }
 
-  function showDeltaPopup(statKey, delta) {
-    if (!delta || delta === 0) return;
-    const statItem = document.querySelector(`.stat-item[data-stat="${statKey}"]`);
-    if (!statItem) return;
-    const pop = document.createElement('span');
-    pop.className = `delta-float ${delta > 0 ? 'pos' : 'neg'}`;
-    if (statKey === 'money') {
-      const sign = delta > 0 ? '+' : '-';
-      pop.textContent = `${sign}¥${Math.abs(delta).toLocaleString('zh-CN')}`;
-    } else {
-      pop.textContent = delta > 0 ? `+${delta}` : `${delta}`;
+  function formatEffectTags(fx, opt) {
+    const tags = [];
+    if (fx) {
+      if (fx.money) tags.push({ cls: fx.money > 0 ? 'pos' : 'neg', txt: `💰${fx.money > 0 ? '+' : ''}${fx.money}` });
+      if (fx.dignity) tags.push({ cls: fx.dignity > 0 ? 'pos' : 'neg', txt: `👑${fx.dignity > 0 ? '+' : ''}${fx.dignity}` });
+      if (fx.social) tags.push({ cls: fx.social > 0 ? 'pos' : 'neg', txt: `🤝${fx.social > 0 ? '+' : ''}${fx.social}` });
+      if (fx.study) tags.push({ cls: fx.study > 0 ? 'pos' : 'neg', txt: `📘${fx.study > 0 ? '+' : ''}${fx.study}` });
+      if (fx.pie) tags.push({ cls: 'neg', txt: `🫓+${fx.pie}` });
+      if (fx.frost) tags.push({ cls: 'neu', txt: `🥶+${fx.frost}` });
     }
-    statItem.appendChild(pop);
-    setTimeout(() => pop.remove(), 1100);
+    if (opt && opt.clearPie) tags.push({ cls: 'pos', txt: '🍖大饼清零' });
+    if (opt && opt.grantRelic) tags.push({ cls: 'pos', txt: '🎁得遗物' });
+    if (opt && opt.qteId) tags.push({ cls: 'neg', txt: '⚡触发QTE' });
+    return tags.map((t) => `<span class="fx-tag ${t.cls}">${t.txt}</span>`).join('');
   }
 
   async function initApp() {
-    const data = await loadGameData();
-    const engine = new XIJING.GameEngine(data);
+    const data = await loadAllData();
+    const engine = new XIJING.RoguelikeEngine(data);
 
     const els = {
-      phoneShell: document.getElementById('phoneShell'),
-      monthDate: document.getElementById('monthDate'),
-      monthProgress: document.getElementById('monthProgress'),
+      actTitle: document.getElementById('actTitle'),
+      floorPill: document.getElementById('floorPill'),
+      shardCount: document.getElementById('shardCount'),
       dexCount: document.getElementById('dexCount'),
       valMoney: document.getElementById('valMoney'),
       barMoney: document.getElementById('barMoney'),
@@ -76,518 +77,860 @@
       barSocial: document.getElementById('barSocial'),
       valStudy: document.getElementById('valStudy'),
       barStudy: document.getElementById('barStudy'),
-      badgePie: document.getElementById('badgePie'),
-      badgeFrost: document.getElementById('badgeFrost'),
-      badgeCert: document.getElementById('badgeCert'),
-      cardStage: document.getElementById('cardStage'),
-      btnChoiceLeft: document.getElementById('btnChoiceLeft'),
-      btnChoiceRight: document.getElementById('btnChoiceRight'),
-      descChoiceLeft: document.getElementById('descChoiceLeft'),
-      descChoiceRight: document.getElementById('descChoiceRight'),
-      btnRestart: document.getElementById('btnRestart'),
-      btnDex: document.getElementById('btnDex'),
-      btnSound: document.getElementById('btnSound'),
-      btnTheme: document.getElementById('btnTheme'),
+      tagPie: document.getElementById('tagPie'),
+      tagFrost: document.getElementById('tagFrost'),
+      tagCert: document.getElementById('tagCert'),
+      btnEmperorAscend: document.getElementById('btnEmperorAscend'),
+      relicsStrip: document.getElementById('relicsStrip'),
+      pixelTheater: document.getElementById('pixelTheater'),
+      bigPixelCanvas: document.getElementById('bigPixelCanvas'),
+      danmakuLayer: document.getElementById('danmakuLayer'),
+      battleHud: document.getElementById('battleHud'),
+      hudAp: document.getElementById('hudAp'),
+      hudBlock: document.getElementById('hudBlock'),
+      hudDebuffs: document.getElementById('hudDebuffs'),
+      hudEnemyName: document.getElementById('hudEnemyName'),
+      hudEnemyHpText: document.getElementById('hudEnemyHpText'),
+      hudEnemyHpBar: document.getElementById('hudEnemyHpBar'),
+      stageSceneTag: document.getElementById('stageSceneTag'),
+      stageStatusText: document.getElementById('stageStatusText'),
+      playArea: document.getElementById('playArea'),
       splashOverlay: document.getElementById('splashOverlay'),
-      btnStartGame: document.getElementById('btnStartGame'),
+      splashPixelCanvas: document.getElementById('splashPixelCanvas'),
+      splashLegacyQuote: document.getElementById('splashLegacyQuote'),
+      splashShards: document.getElementById('splashShards'),
+      btnStartRun: document.getElementById('btnStartRun'),
+      btnSplashTalents: document.getElementById('btnSplashTalents'),
       btnSplashDex: document.getElementById('btnSplashDex'),
+      talentOverlay: document.getElementById('talentOverlay'),
       qteOverlay: document.getElementById('qteOverlay'),
       endingOverlay: document.getElementById('endingOverlay'),
       dexOverlay: document.getElementById('dexOverlay'),
-      chatDrawerOverlay: document.getElementById('chatDrawerOverlay'),
-      groupFeedBar: document.getElementById('groupFeedBar'),
-      btnCloseDrawer: document.getElementById('btnCloseDrawer'),
-      groupMiniList: document.getElementById('groupMiniList'),
-      groupDrawerList: document.getElementById('groupDrawerList'),
-      msgCount: document.getElementById('msgCount'),
-      groupStatus: document.getElementById('groupStatus'),
-      pixelStageBar: document.getElementById('pixelStageBar'),
-      pixelDioramaCanvas: document.getElementById('pixelDioramaCanvas'),
-      pixelActionBadge: document.getElementById('pixelActionBadge'),
-      pixelSpeechLine: document.getElementById('pixelSpeechLine'),
-      splashPixelCanvas: document.getElementById('splashPixelCanvas')
+      danmakuDrawerOverlay: document.getElementById('danmakuDrawerOverlay'),
+      danmakuHistoryList: document.getElementById('danmakuHistoryList'),
+      btnHome: document.getElementById('btnHome'),
+      btnTalents: document.getElementById('btnTalents'),
+      btnDex: document.getElementById('btnDex'),
+      btnDanmakuLog: document.getElementById('btnDanmakuLog'),
+      btnToggleDanmaku: document.getElementById('btnToggleDanmaku'),
+      btnCloseDmDrawer: document.getElementById('btnCloseDmDrawer'),
+      btnSound: document.getElementById('btnSound'),
+      btnTheme: document.getElementById('btnTheme')
     };
 
-    const feed = new XIJING.GroupFeed(
-      els.groupMiniList,
-      els.groupDrawerList,
-      els.msgCount,
-      els.groupStatus
-    );
+    const stage = new XIJING.BigPixelStage(els.bigPixelCanvas);
+    const danmaku = new XIJING.DanmakuLayer(els.danmakuLayer, els.danmakuHistoryList);
     const qteModal = new XIJING.QteModal(els.qteOverlay);
 
-    const pixelStage = new XIJING.PixelStage(els.pixelDioramaCanvas, { mode: 'diorama' });
-    const splashStage = new XIJING.PixelStage(els.splashPixelCanvas, { mode: 'hero' });
-    const interactiveActions = ['emperor', 'type_one', 'defend', 'freeze', 'pie', 'study', 'pay', 'sweat'];
-    let easterIdx = 0;
-    let currentBaseAction = 'idle';
-    let reactionUntil = 0;
-    let reactionRevertTimer = null;
+    // Draw animated splash portrait
+    let splashPoseIdx = 0;
+    const splashPoses = ['idle', 'emperor', 'defend', 'type_one', 'pie', 'freeze', 'study', 'pay'];
+    function renderSplashPortrait() {
+      const c = els.splashPixelCanvas;
+      c.width = 48;
+      c.height = 48;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = '#DCECFB';
+      ctx.fillRect(0, 0, 48, 48);
+      ctx.fillStyle = '#E5A94C';
+      ctx.fillRect(0, 0, 12, 18);
+      ctx.fillStyle = '#F2C56D';
+      ctx.fillRect(36, 0, 12, 18);
+      ctx.fillStyle = '#D8CFC2';
+      ctx.fillRect(0, 34, 48, 14);
+      XIJING.renderJunjieToCanvas(ctx, 8, 10, 32, splashPoses[splashPoseIdx], 'xijing');
+    }
+    renderSplashPortrait();
+    els.splashPixelCanvas.addEventListener('click', () => {
+      splashPoseIdx = (splashPoseIdx + 1) % splashPoses.length;
+      renderSplashPortrait();
+      XIJING.Sound.msgPop();
+    });
 
-    function updatePixelCaption(action, customLine) {
-      const meta = (XIJING.JUNJIE_ACTIONS && XIJING.JUNJIE_ACTIONS[action]) || {
-        label: '待机中',
-        lines: ['西京学院日常营业中…']
-      };
-      els.pixelActionBadge.textContent = meta.label;
-      els.pixelActionBadge.className = 'pixel-action-badge';
-      if (action === 'sweat' || action === 'freeze') {
-        els.pixelActionBadge.classList.add('mood-warn');
-      } else if (action === 'emperor' || action === 'pie' || action === 'pay') {
-        els.pixelActionBadge.classList.add('mood-gold');
+    function syncPrefs() {
+      const m = engine.meta;
+      document.documentElement.setAttribute('data-theme', m.theme);
+      els.btnTheme.textContent = m.theme === 'dark' ? '☀️' : '🌙';
+      XIJING.Sound.setEnabled(m.soundEnabled);
+      els.btnSound.textContent = m.soundEnabled ? '🔊' : '🔇';
+      danmaku.setEnabled(m.danmakuEnabled);
+      els.btnToggleDanmaku.textContent = m.danmakuEnabled ? '弹幕:开' : '弹幕:关';
+      els.shardCount.textContent = String(m.shards);
+      els.splashShards.textContent = String(m.shards);
+      els.dexCount.textContent = `${m.unlockedEndings.length}/${data.endings.endings.length}`;
+      if (m.lastLegacyNote) {
+        els.splashLegacyQuote.textContent = `【上一平行时空传承】${m.lastLegacyNote}`;
       }
-      els.pixelSpeechLine.textContent =
-        customLine || meta.lines[Math.floor(Math.random() * meta.lines.length)];
     }
 
-    function determineSceneForEvent(ev) {
-      if (!ev) return 'campus';
-      const tags = ev.tags || [];
-      if (tags.includes('classroom')) return 'classroom';
-      if (ev.chatType === 'dorm' || ev.category === '寝室') return 'dorm';
-      if (tags.includes('doudou') || tags.includes('romance')) return 'ktv';
-      if (ev.category === '学业' || tags.includes('exam')) return 'study';
-      return 'campus';
-    }
+    function renderHeaderStats() {
+      syncPrefs();
+      const r = engine.run;
+      if (!r) return;
+      const act = engine.getCurrentAct();
+      els.actTitle.textContent = act.name;
+      els.floorPill.textContent = `${act.period.split('·')[1].trim()} · ${r.floorInAct}/7层`;
 
-    function determineBaseAction(ev, s) {
-      if (s && s.dignity >= 80) return 'emperor';
-      if (ev && ev.tags && ev.tags.includes('classroom')) return 'freeze';
-      if (ev && ev.category === '学业') return 'study';
-      return 'idle';
-    }
+      els.valMoney.textContent = XIJING.formatMoney(r.money);
+      els.barMoney.style.width = `${Math.max(4, Math.min(100, (r.money / 18000) * 100))}%`;
+      els.barMoney.classList.toggle('danger', r.money <= 1000);
 
-    function determineChoiceAction(ev, side, deltas) {
-      if (!ev || !ev[side]) return 'idle';
-      const opt = ev[side];
-      const fx = deltas || opt.effects || {};
-      if (opt.special === 'clear_pie' || (fx.money || 0) >= 1200) return 'pay';
-      if ((fx.frost || 0) > 0) return 'freeze';
-      if ((fx.pie || 0) > 0) return 'pie';
-      if ((fx.study || 0) >= 10) return 'study';
-      if (side === 'left' && (ev.category === '师门' || (opt.label && opt.label.indexOf('1') !== -1))) {
-        return 'type_one';
-      }
-      if (side === 'right' && (fx.dignity || 0) >= 10) return 'defend';
-      if ((fx.dignity || 0) <= -8) return 'sweat';
-      return side === 'left' ? 'type_one' : 'defend';
-    }
+      els.valDignity.textContent = `${r.dignity}/${r.maxDignity}`;
+      const digPct = (r.dignity / r.maxDignity) * 100;
+      els.barDignity.style.width = `${digPct}%`;
+      els.barDignity.classList.toggle('danger', digPct <= 25);
 
-    function setPixelReaction(action, holdMs, customLine) {
-      if (reactionRevertTimer) {
-        clearTimeout(reactionRevertTimer);
-        reactionRevertTimer = null;
-      }
-      pixelStage.setAction(action, 0);
-      updatePixelCaption(action, customLine);
-      if (holdMs && holdMs > 0) {
-        reactionUntil = Date.now() + holdMs;
-        reactionRevertTimer = setTimeout(() => {
-          reactionUntil = 0;
-          pixelStage.setAction(currentBaseAction, 0);
-          updatePixelCaption(currentBaseAction);
-        }, holdMs);
+      els.valSocial.textContent = String(r.social);
+      els.barSocial.style.width = `${r.social}%`;
+      els.barSocial.classList.toggle('danger', r.social <= 18 || r.social >= 90);
+
+      els.valStudy.textContent = r.chuhuiCertified ? `${r.study}✓` : String(r.study);
+      els.barStudy.style.width = `${r.study}%`;
+
+      els.tagPie.textContent = `🫓${r.pie}`;
+      els.tagPie.className = r.pie === 0 ? 'mini-tag ok' : 'mini-tag';
+      els.tagFrost.textContent = `🥶${r.frost}`;
+      els.tagCert.textContent = r.chuhuiCertified ? '🏅初会持证' : `📜综测${r.zongce}`;
+      els.tagCert.className = r.chuhuiCertified ? 'mini-tag ok' : 'mini-tag';
+
+      // Controllable Emperor Ascension button when dignity is maxed!
+      els.btnEmperorAscend.classList.toggle('hidden', r.dignity < r.maxDignity || r.mode === 'ended');
+
+      // Render Relics
+      if (r.relics.length === 0) {
+        els.relicsStrip.innerHTML = '<span class="relic-empty">暂无遗物</span>';
       } else {
-        reactionUntil = 0;
-      }
-    }
-
-    let currentSwipeCtrl = null;
-    let inputLocked = false;
-
-    // Apply saved theme & sound settings
-    function syncPreferencesUI() {
-      const save = engine.getSave();
-      document.documentElement.setAttribute('data-theme', save.theme);
-      els.btnTheme.textContent = save.theme === 'dark' ? '☀️' : '🌙';
-      XIJING.Sound.setEnabled(save.soundEnabled);
-      els.btnSound.textContent = save.soundEnabled ? '🔊' : '🔇';
-      els.dexCount.textContent = `${save.unlockedEndings.length}/${data.endings.length}`;
-    }
-
-    function setPreviewDots(side) {
-      document.querySelectorAll('.stat-item').forEach((item) => {
-        item.classList.remove('preview-active');
-      });
-      if (!side) {
-        if (Date.now() >= reactionUntil) {
-          pixelStage.setAction(currentBaseAction, 0);
-          updatePixelCaption(currentBaseAction);
-        }
-        return;
-      }
-      const stats = engine.getPreviewStats(side);
-      stats.forEach((key) => {
-        const el = document.querySelector(`.stat-item[data-stat="${key}"]`);
-        if (el) el.classList.add('preview-active');
-      });
-      const ev = engine.state.currentEvent;
-      if (ev && ev[side]) {
-        const previewAct = determineChoiceAction(ev, side);
-        pixelStage.setAction(previewAct, 0);
-        updatePixelCaption(previewAct, `准备：${ev[side].label}…`);
-      }
-    }
-
-    function renderStats(deltas) {
-      const s = engine.state;
-      els.monthDate.textContent = XIJING.formatMonth(s.month);
-      els.monthProgress.textContent = `第 ${s.month}/${s.maxMonths} 月`;
-
-      els.valMoney.textContent = XIJING.formatMoney(s.money);
-      const moneyPct = Math.max(0, Math.min(100, (s.money / 35000) * 100));
-      els.barMoney.style.width = `${moneyPct}%`;
-      els.barMoney.classList.toggle('danger', s.money <= 3500);
-
-      els.valDignity.textContent = String(s.dignity);
-      els.barDignity.style.width = `${s.dignity}%`;
-      els.barDignity.classList.toggle('danger', s.dignity <= 18 || s.dignity >= 88);
-
-      els.valSocial.textContent = String(s.social);
-      els.barSocial.style.width = `${s.social}%`;
-      els.barSocial.classList.toggle('danger', s.social <= 18 || s.social >= 88);
-
-      els.valStudy.textContent = s.chuhuiCertified ? '100✓' : String(s.study);
-      els.barStudy.style.width = `${s.study}%`;
-
-      els.badgePie.textContent = `🫓 欠大饼: ${s.pie}`;
-      els.badgePie.classList.toggle('warn-chip', s.pie >= 5);
-      els.badgePie.classList.toggle('cert-ok', s.pie === 0);
-
-      els.badgeFrost.textContent = `🥶 空教室: ${s.frost}夜`;
-      els.badgeFrost.classList.toggle('warn-chip', s.frost >= 4);
-
-      if (s.chuhuiCertified) {
-        els.badgeCert.textContent = '🏅 初会已持证';
-        els.badgeCert.className = 'badge-chip cert-ok';
-      } else {
-        els.badgeCert.textContent = `📜 综测:${s.zongce} ${engine.checkScholarshipQualified() ? '·奖学金✓' : ''}`;
-        els.badgeCert.className = engine.checkScholarshipQualified() ? 'badge-chip cert-ok' : 'badge-chip';
-      }
-
-      if (deltas) {
-        ['money', 'dignity', 'social', 'study'].forEach((k) => {
-          if (deltas[k]) showDeltaPopup(k, deltas[k]);
+        els.relicsStrip.innerHTML = r.relics
+          .map((id) => {
+            const rel = engine.relicsMap[id];
+            return rel
+              ? `<button type="button" class="relic-pill" data-relic="${rel.id}" title="${rel.name}">${rel.icon}</button>`
+              : '';
+          })
+          .join('');
+        els.relicsStrip.querySelectorAll('.relic-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const rel = engine.relicsMap[btn.getAttribute('data-relic')];
+            if (rel) showToast(rel.icon, `【${rel.name}】${rel.desc}`);
+          });
         });
       }
-      syncPreferencesUI();
     }
 
-    function renderCurrentCard() {
-      if (currentSwipeCtrl) {
-        currentSwipeCtrl.destroy();
-        currentSwipeCtrl = null;
-      }
-      const oldCard = els.cardStage.querySelector('.event-card');
-      if (oldCard) oldCard.remove();
-
-      const ev = engine.state.currentEvent;
-      if (!ev) return;
-
-      pixelStage.setScene(determineSceneForEvent(ev));
-      currentBaseAction = determineBaseAction(ev, engine.state);
-      if (Date.now() >= reactionUntil) {
-        pixelStage.setAction(currentBaseAction, 0);
-        updatePixelCaption(currentBaseAction);
-      }
-
-      const card = document.createElement('div');
-      card.className = 'event-card';
-      const isFixed = typeof ev.fixedMonth === 'number';
-
-      card.innerHTML = `
-        <div class="swipe-stamp stamp-left">${ev.left.label}</div>
-        <div class="swipe-stamp stamp-right">${ev.right.label}</div>
-        <div class="card-meta">
-          <div class="card-avatar">${ev.avatar || '💬'}</div>
-          <div class="card-speaker-wrap">
-            <div class="card-speaker">${ev.speaker}</div>
-            <div class="card-cat-row">
-              <span class="cat-tag ${isFixed ? 'fixed' : ''}">${isFixed ? '★ 必触发节点' : ev.category}</span>
-              <span class="cat-tag">${XIJING.formatMonth(engine.state.month)}</span>
-            </div>
-          </div>
-        </div>
-        <h2 class="card-title">${ev.title}</h2>
-        <div class="card-body">${ev.body}</div>
-        <div class="card-swipe-hint">
-          <span>← 左滑：${ev.left.label}</span>
-          <span>右滑：${ev.right.label} →</span>
-        </div>
-      `;
-
-      els.cardStage.appendChild(card);
-
-      els.descChoiceLeft.textContent = ev.left.text;
-      els.descChoiceRight.textContent = ev.right.text;
-      els.btnChoiceLeft.querySelector('.choice-btn-head span').textContent = `← ${ev.left.label}`;
-      els.btnChoiceRight.querySelector('.choice-btn-head span').textContent = `${ev.right.label} →`;
-
-      currentSwipeCtrl = XIJING.attachCardSwipe(card, {
-        onPreview(side) {
-          setPreviewDots(side);
-        },
-        onCommit(side) {
-          handleDecision(side);
-        }
-      });
-    }
-
-    function handleDecision(side) {
-      if (inputLocked || engine.state.ended) return;
-      inputLocked = true;
-      setPreviewDots(null);
-      XIJING.Sound.swipe(side);
-
-      const res = engine.applyChoice(side);
-      if (!res) {
-        inputLocked = false;
-        return;
-      }
-
-      renderStats(res.deltas);
-
-      // Play reactive Pixel Junjie animation for the chosen action!
-      const chosenAction = determineChoiceAction(res.event, side, res.deltas);
-      setPixelReaction(chosenAction, 1800, res.option.junjieSay || null);
-
-      // Show achievement toasts
-      (res.newlyUnlockedAchievements || []).forEach((ach) => {
+    function notifyAchievements(list) {
+      (list || []).forEach((a) => {
         XIJING.Sound.achievement();
-        showToast(ach.icon, `解锁成就【${ach.title}】：${ach.desc}`);
+        showToast(a.icon, `解锁成就【${a.title}】！`);
+        danmaku.shoot('系统', `🏆 解锁成就：${a.title}！`, true);
       });
+    }
 
-      // Stream Junjie's message + extra system notices + brothers' comments
-      const feedBatch = [];
-      if (res.option.junjieSay) {
-        feedBatch.push({ sender: '11', text: res.option.junjieSay });
-      }
-      (res.extraMessages || []).forEach((m) => feedBatch.push(m));
-      (res.option.comments || []).forEach((c) => feedBatch.push(c));
-      feed.streamMessages(feedBatch, true);
+    // =========================================================================
+    // MAIN VIEW ROUTER
+    // =========================================================================
+    function renderCurrentView() {
+      renderHeaderStats();
+      const r = engine.run;
+      if (!r) return;
+      const act = engine.getCurrentAct();
 
-      // Branch 1: Ended immediately
-      if (res.ending) {
-        setTimeout(() => {
-          openEndingModal(res.ending);
-          inputLocked = false;
-        }, 650);
+      if (r.mode === 'ended' && r.ending) {
+        openEndingModal(r.ending);
         return;
       }
 
-      // Branch 2: Trigger 3-second QTE
-      if (res.qte) {
-        setTimeout(() => {
-          setPixelReaction('sweat', 0, '逻辑质检警报！汗流浃背了…');
-          qteModal.open(res.qte, (chosenOpt) => {
-            const qteRes = engine.resolveQte(res.qte, chosenOpt);
-            renderStats(qteRes.deltas);
-            if (qteRes.success) {
-              setPixelReaction('emperor', 2200, '嘴硬成功！朕的体面保住了！');
-            } else {
-              setPixelReaction('sweat', 1800, '被群友拆穿了…光速闭麦');
-            }
-            (qteRes.newlyUnlockedAchievements || []).forEach((ach) => {
-              XIJING.Sound.achievement();
-              showToast(ach.icon, `解锁成就【${ach.title}】：${ach.desc}`);
-            });
-
-            const qteMsgs = [];
-            (qteRes.junjieReply || []).forEach((line) => qteMsgs.push({ sender: '11', text: line }));
-            (qteRes.groupReaction || []).forEach((m) => qteMsgs.push(m));
-            feed.streamMessages(qteMsgs, true);
-
-            if (qteRes.ending) {
-              setTimeout(() => {
-                openEndingModal(qteRes.ending);
-                inputLocked = false;
-              }, 700);
-            } else {
-              engine.advanceMonth();
-              renderStats();
-              renderCurrentCard();
-              inputLocked = false;
-            }
-          });
-        }, 520);
-        return;
+      if (r.mode === 'battle') {
+        renderBattleView();
+      } else if (r.mode === 'event') {
+        renderEventView();
+      } else if (r.mode === 'rest') {
+        renderRestView();
+      } else if (r.mode === 'shop') {
+        renderShopView();
+      } else if (r.mode === 'reward') {
+        renderRewardView();
+      } else if (r.mode === 'act_clear') {
+        renderActClearView();
+      } else {
+        renderMapView();
       }
-
-      // Branch 3: Normal progression to next month
-      setTimeout(() => {
-        const next = engine.advanceMonth();
-        if (engine.state.ended && engine.state.ending) {
-          openEndingModal(engine.state.ending);
-        } else if (next) {
-          renderStats();
-          renderCurrentCard();
-        }
-        inputLocked = false;
-      }, 280);
     }
 
-    function openEndingModal(ending) {
-      const s = engine.state;
-      const save = engine.getSave();
-      const unlockedCount = save.unlockedEndings.length;
-      const totalEndings = data.endings.length;
-      const tierClass = `tier-${ending.tier || 'be'}`;
-
-      els.endingOverlay.innerHTML = `
-        <div class="ending-modal">
-          <div class="ending-top">
-            <span style="font-size:12px;font-weight:700;color:var(--wx-text-muted)">西京三年 · 官方鉴定报告</span>
-            <span class="tier-pill ${tierClass}">${ending.badge}</span>
-          </div>
-          <div class="ending-hero">
-            <canvas id="endingPixelCanvas" class="pixel-canvas" style="width:66px;height:60px;border-radius:12px;border:1.5px solid var(--wx-border);flex-shrink:0"></canvas>
-            <div>
-              <div class="ending-title">${ending.emoji} 《${ending.title}》</div>
-              <div class="ending-sub">存活 ${s.month} / 36 个月 · 止步 ${XIJING.formatMonth(s.month)}</div>
-            </div>
-          </div>
-          <div class="ending-quote-box">“${ending.quote}”</div>
-          <div class="ending-summary">${ending.summary}</div>
-          <div class="ending-metrics">
-            <div class="metric-box">
-              <div class="metric-box-label">💰 最终余额</div>
-              <div class="metric-box-val">${XIJING.formatMoney(s.money)}</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-box-label">🫓 欠兄弟大饼</div>
-              <div class="metric-box-val">${s.pie} 张</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-box-label">🥶 空教室打卡</div>
-              <div class="metric-box-val">${s.frost} 夜</div>
-            </div>
-          </div>
-          <div class="ending-metrics">
-            <div class="metric-box">
-              <div class="metric-box-label">👑 尊严值</div>
-              <div class="metric-box-val">${s.dignity}</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-box-label">🤝 社交安全</div>
-              <div class="metric-box-val">${s.social}</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-box-label">📘 初会实力</div>
-              <div class="metric-box-val">${s.study}${s.chuhuiCertified ? ' ✓' : ''}</div>
-            </div>
-          </div>
-          <div class="ending-actions">
-            <button type="button" class="secondary-btn" id="btnCopyReport">📋 复制群聊战绩</button>
-            <button type="button" class="secondary-btn" id="btnSavePoster">🖼️ 保存鉴定海报</button>
-          </div>
-          <button type="button" class="primary-btn" id="btnPlayAgain">再来一局（图鉴 ${unlockedCount}/${totalEndings}）</button>
-          <button type="button" class="secondary-btn" id="btnEndingDex">🏆 查看全部结局图鉴</button>
-        </div>
-      `;
-
-      els.endingOverlay.classList.remove('hidden');
-
-      const endingPoseMap = {
-        emperor_ascension: 'emperor',
-        true_ending: 'pay',
-        good_ending: 'study',
-        frost_god_ending: 'freeze',
-        depressed_ending: 'freeze',
-        toolman_ending: 'type_one',
-        pie_king_ending: 'pie',
-        bankrupt_ending: 'sweat',
-        ktv_slap_ending: 'sweat',
-        zilong_2_ending: 'freeze',
-        isolated_ending: 'sweat',
-        unemployed_ending: 'sweat'
-      };
-      const endCanvas = document.getElementById('endingPixelCanvas');
-      if (endCanvas) {
-        const endStage = new XIJING.PixelStage(endCanvas, { mode: 'hero' });
-        endStage.setAction(endingPoseMap[ending.id] || 'idle', 0);
-      }
-
-      document.getElementById('btnCopyReport').addEventListener('click', () => {
-        const text = XIJING.buildShareText(s, ending, unlockedCount, totalEndings);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(
-            () => showToast('📋', '战绩文案已复制！快发去新石溪群里炫耀！'),
-            () => fallbackCopy(text)
-          );
-        } else {
-          fallbackCopy(text);
-        }
+    function renderMapView() {
+      const r = engine.run;
+      const act = engine.getCurrentAct();
+      els.battleHud.classList.add('hidden');
+      stage.configure({
+        scene: act.defaultScene,
+        outfit: act.outfit,
+        enemySprite: null,
+        relics: r.relics,
+        playerAction: r.dignity >= r.maxDignity ? 'emperor' : 'idle'
       });
+      els.stageSceneTag.textContent = `🗼 ${act.name}（${act.period}）`;
+      els.stageStatusText.textContent = `选择第 ${r.floorInAct + 1} 层前进路线 →`;
 
-      document.getElementById('btnSavePoster').addEventListener('click', () => {
-        try {
-          const canvas = XIJING.renderPosterCanvas(s, ending, unlockedCount, totalEndings);
-          const link = document.createElement('a');
-          link.download = `西京三年鉴定报告_${ending.id}.png`;
-          link.href = canvas.toDataURL('image/png');
-          link.click();
-          showToast('🖼️', '高清鉴定海报 PNG 已生成并开始下载！');
-        } catch (err) {
-          showToast('⚠️', '海报导出失败，请直接截屏分享');
-        }
-      });
-
-      document.getElementById('btnPlayAgain').addEventListener('click', () => {
-        els.endingOverlay.classList.add('hidden');
-        startNewRun();
-      });
-
-      document.getElementById('btnEndingDex').addEventListener('click', () => {
-        openDexModal();
-      });
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('📋', '战绩文案已复制到剪贴板！');
-      } catch (e) {
-        showToast('⚠️', '复制受限，请手动截屏分享');
-      }
-      ta.remove();
-    }
-
-    function openDexModal() {
-      const save = engine.getSave();
-      const unlocked = new Set(save.unlockedEndings);
-      const achUnlocked = new Set(save.achievements);
-
-      const endingItemsHtml = data.endings
-        .map((e) => {
-          const isOpen = unlocked.has(e.id);
+      const rowsHtml = r.map
+        .map((row, idx) => {
+          const floorNum = idx + 1;
+          const isCurrent = floorNum === r.floorInAct + 1;
+          const isPast = floorNum <= r.floorInAct;
+          const nodesHtml = row
+            .map((node) => {
+              let cls = 'map-node-btn';
+              if (isCurrent) {
+                cls += ' selectable';
+                if (node.type === 'boss') cls += ' boss-node';
+              } else if (isPast) {
+                cls += node.visited ? ' visited' : ' cleared';
+              } else {
+                cls += ' locked';
+              }
+              return `
+                <button type="button" class="${cls}" data-floor="${floorNum}" data-id="${node.id}" ${isCurrent ? '' : 'disabled'}>
+                  <span class="node-icon">${node.visited ? '✅' : node.icon}</span>
+                  <span class="node-label">${node.label}</span>
+                </button>
+              `;
+            })
+            .join('');
           return `
-            <div class="dex-item ${isOpen ? '' : 'locked'}">
-              <div class="dex-item-head">
-                <span>${isOpen ? e.emoji : '🔒'} ${isOpen ? `《${e.title}》` : '？？？未解锁结局'}</span>
-                <span class="tier-pill tier-${e.tier}">${e.badge}</span>
-              </div>
-              <div class="dex-item-desc">
-                ${isOpen ? `“${e.quote}”` : `解锁提示：${e.hint}`}
-              </div>
+            <div class="map-row">
+              <div class="floor-num">F${floorNum}</div>
+              <div class="floor-nodes">${nodesHtml}</div>
             </div>
           `;
         })
         .join('');
 
-      const achHtml = Object.values(XIJING.ACHIEVEMENTS)
-        .map((a) => {
-          const isOpen = achUnlocked.has(a.id);
+      els.playArea.innerHTML = `
+        <div class="act-banner">
+          <div class="act-banner-title">
+            <span>${act.name}</span>
+            <span class="mini-tag">第 ${r.timelineId} 平行时空</span>
+          </div>
+          <div class="act-banner-desc">${act.intro}</div>
+        </div>
+        <div class="map-ladder">${rowsHtml}</div>
+      `;
+
+      els.playArea.querySelectorAll('.map-node-btn.selectable').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const fl = Number(btn.getAttribute('data-floor'));
+          const nid = btn.getAttribute('data-id');
+          XIJING.Sound.swipe('right');
+          const res = engine.enterNode(fl, nid);
+          if (res) {
+            if (res.mode === 'battle' && engine.run.battle.enemy.danmaku) {
+              danmaku.shootBurst(engine.run.battle.enemy.danmaku);
+            }
+            renderCurrentView();
+          }
+        });
+      });
+    }
+
+    function renderEventView() {
+      const r = engine.run;
+      const act = engine.getCurrentAct();
+      const ev = r.currentEvent;
+      els.battleHud.classList.add('hidden');
+      stage.configure({
+        scene: ev.scene || act.defaultScene,
+        outfit: act.outfit,
+        enemySprite: ev.npcSprite || null,
+        relics: r.relics,
+        playerAction: 'idle'
+      });
+      els.stageSceneTag.textContent = `💬 ${ev.speaker}`;
+      els.stageStatusText.textContent = '做出你的抉择';
+
+      const optsHtml = ev.options
+        .map(
+          (opt, idx) => `
+          <button type="button" class="option-btn" data-opt="${idx}">
+            <div class="option-head"><span>${opt.label}</span></div>
+            <div class="option-desc">${opt.desc}</div>
+            <div class="fx-tags">${formatEffectTags(opt.effects, opt)}</div>
+          </button>
+        `
+        )
+        .join('');
+
+      els.playArea.innerHTML = `
+        <div class="panel-card">
+          <div class="panel-speaker">${ev.speaker}</div>
+          <div class="panel-title">${ev.title}</div>
+          <div class="panel-body">${ev.body}</div>
+          <div class="option-list">${optsHtml}</div>
+        </div>
+      `;
+
+      els.playArea.querySelectorAll('.option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-opt'));
+          XIJING.Sound.swipe('right');
+          const res = engine.applyEventOption(idx);
+          if (!res) return;
+          if (res.opt.danmaku) danmaku.shootBurst(res.opt.danmaku);
+          if (res.grantedRelic) {
+            showToast(res.grantedRelic.icon, `获得遗物【${res.grantedRelic.name}】！`);
+          }
+          notifyAchievements(res.unlockedAchs);
+
+          if (res.ending) {
+            renderCurrentView();
+            return;
+          }
+          if (res.qte) {
+            stage.playPlayerAction('sweat', 0);
+            danmaku.shoot('唐凯杰', '⚡ 逻辑漏洞警报！限时嘴硬找补 QTE！', true);
+            qteModal.open(
+              res.qte,
+              (chosen) => {
+                if (chosen && chosen.correct) {
+                  engine.run.dignity = Math.min(engine.run.maxDignity, engine.run.dignity + 12);
+                  engine.run.pie += 1;
+                  engine.run.qteWins += 1;
+                  if (engine.run.qteWins >= 3) {
+                    notifyAchievements([engine.unlockAchievement('ach_qte_master')].filter(Boolean));
+                  }
+                  stage.playPlayerAction('emperor', 1200);
+                  danmaku.shootBurst(chosen.groupReaction || []);
+                } else {
+                  engine.run.dignity = Math.max(0, engine.run.dignity - 12);
+                  stage.playPlayerAction('hurt', 900);
+                  danmaku.shoot('唐凯杰', '逻辑彻底碎了，👑-12！', true);
+                }
+                const endAfter = engine.checkVitalEndings();
+                if (!endAfter) engine.completeCurrentFloor();
+                renderCurrentView();
+              },
+              engine.getQteDurationMs()
+            );
+            return;
+          }
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderBattleView() {
+      const r = engine.run;
+      const act = engine.getCurrentAct();
+      const b = r.battle;
+      const intent = engine.getCurrentIntent();
+
+      els.battleHud.classList.remove('hidden');
+      els.hudAp.textContent = `⚡ 行动 ${b.ap}/${b.maxAp}`;
+      els.hudBlock.textContent = `🛡️ 护盾 ${b.playerBlock}`;
+      const debuffHtml = [];
+      if (b.debuffs.isolate > 0) debuffHtml.push(`<span class="debuff-badge">孤立${b.debuffs.isolate}</span>`);
+      if (b.debuffs.smoke > 0) debuffHtml.push(`<span class="debuff-badge">二手烟${b.debuffs.smoke}</span>`);
+      if (b.debuffs.stink > 0) debuffHtml.push(`<span class="debuff-badge">脚臭${b.debuffs.stink}</span>`);
+      els.hudDebuffs.innerHTML = debuffHtml.join('');
+
+      els.hudEnemyName.textContent = b.enemy.name;
+      els.hudEnemyHpText.textContent = `${b.enemyHp}/${b.enemyMaxHp}${b.enemyBlock > 0 ? ` (+${b.enemyBlock}盾)` : ''}`;
+      els.hudEnemyHpBar.style.width = `${(b.enemyHp / b.enemyMaxHp) * 100}%`;
+
+      stage.configure({
+        scene: b.enemy.scene || act.defaultScene,
+        outfit: act.outfit,
+        enemySprite: b.enemy.sprite,
+        relics: r.relics
+      });
+      els.stageSceneTag.textContent = `⚔️ 第 ${b.turn} 回合 · ${b.enemy.title}`;
+      els.stageStatusText.textContent = r.dignity >= r.maxDignity ? '👑 皇帝亢奋 (+25%伤)' : '合理分配 2 点行动点！';
+
+      const intentSummary = b.stunEnemy
+        ? '😵 已眩晕（本回合无法行动）'
+        : intent.type === 'charge'
+        ? `⚠️ 蓄力 +${intent.block || 0}盾`
+        : intent.type === 'qte_strike'
+        ? `⚡ 逻辑突袭 ${intent.dmg}伤`
+        : `💥 预计 ${intent.dmg}伤${intent.block ? ` +${intent.block}盾` : ''}`;
+
+      const movesHtml = data.combat.playerMoves
+        .map((m) => {
+          const calc = engine.computeMoveStats(m);
+          const upg = r.moveUpgrades[m.id] || 0;
+          const desc = m.desc
+            .replace('{dmg}', String(calc.dmg || 0))
+            .replace('{block}', String(calc.block || 0))
+            .replace('{crit}', String(calc.crit || 0));
+          const typeCls =
+            m.type === 'defense'
+              ? 'move-defense'
+              : m.type === 'study_attack'
+              ? 'move-study'
+              : m.type === 'qte_trick'
+              ? 'move-qte'
+              : 'move-attack';
           return `
-            <div class="dex-item ${isOpen ? '' : 'locked'}">
+            <button type="button" class="move-card ${typeCls}" data-move="${m.id}" ${b.ap < m.cost ? 'disabled' : ''}>
+              <div class="move-head">
+                <span>${m.icon} ${m.name}${upg > 0 ? ` +${upg}` : ''}</span>
+                <span class="move-cost">⚡${m.cost}</span>
+              </div>
+              <div class="move-desc">${desc}</div>
+            </button>
+          `;
+        })
+        .join('');
+
+      const hasReject = engine.getTalentLevel('t_reject_one') >= 1;
+      const hasShenyang = engine.getTalentLevel('t_call_shenyang') >= 1;
+
+      els.playArea.innerHTML = `
+        <div class="intent-banner">
+          <div class="intent-left">敌人意图：${b.stunEnemy ? '大饼糊脸眩晕中！' : intent.label}</div>
+          <span class="intent-badge">${intentSummary}</span>
+        </div>
+        <div class="moves-grid">${movesHtml}</div>
+        <div class="battle-controls">
+          ${hasReject ? `<button type="button" class="ult-btn" id="btnUltReject" ${b.rejectUsed ? 'disabled' : ''}>🚫 礼貌拒1</button>` : ''}
+          ${hasShenyang ? `<button type="button" class="ult-btn" id="btnUltShenyang" ${b.shenyangUsed ? 'disabled' : ''}>🧠 呼叫沈阳</button>` : ''}
+          <button type="button" class="end-turn-btn" id="btnEndTurn">结束回合 ⏭️</button>
+        </div>
+        <div class="battle-log-box">${b.log.slice(-2).join('<br>')}</div>
+      `;
+
+      els.playArea.querySelectorAll('.move-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mid = btn.getAttribute('data-move');
+          const res = engine.playBattleMove(mid);
+          if (!res) return;
+
+          if (res.kind === 'defense') {
+            XIJING.Sound.msgPop();
+            stage.triggerPlayerShield(`+${res.block}护盾`);
+            b.log.push(`👑 发动【体面护盾】，获得 ${res.block} 护盾并回复 ${res.heal} 尊严！`);
+            renderCurrentView();
+          } else if (res.kind === 'attack') {
+            XIJING.Sound.swipe('right');
+            stage.triggerPlayerAttack(res.move.action, `-${res.dealt}`, '#FACC15');
+            b.log.push(`${res.move.icon} 发动【${res.move.name}】，对对手造成 ${res.dealt} 点打击！`);
+            handlePostVictoryOrRefresh(res.victory);
+          } else if (res.kind === 'qte_move') {
+            stage.playPlayerAction('sweat', 0);
+            qteModal.open(
+              res.qte,
+              (chosen) => {
+                const qr = engine.resolveCombatMoveQte(chosen, res.calc);
+                notifyAchievements(qr.unlockedAchs);
+                if (qr.success) {
+                  stage.triggerPlayerAttack('emperor', `暴击-${qr.dealt}!`, '#FDE047');
+                  danmaku.shoot('11', '嘴硬反制暴击！大饼糊脸眩晕 1 回合！', true);
+                  b.log.push(`🫓 嘴硬暴击！造成 ${qr.dealt} 伤 + ${qr.block} 盾并眩晕对手！`);
+                } else {
+                  stage.triggerEnemyAttack(`自损-${qr.selfDmg}`, false);
+                  danmaku.shoot('唐凯杰', '嘴硬翻车！自损 8 尊严！', true);
+                  b.log.push(`💥 嘴硬失败被拆穿，自损 ${qr.selfDmg} 尊严！`);
+                }
+                if (qr.ending) {
+                  renderCurrentView();
+                } else {
+                  handlePostVictoryOrRefresh(qr.victory);
+                }
+              },
+              engine.getQteDurationMs()
+            );
+          }
+        });
+      });
+
+      const btnRej = document.getElementById('btnUltReject');
+      if (btnRej) {
+        btnRej.addEventListener('click', () => {
+          const ur = engine.useUltimate('reject_one');
+          if (!ur) return;
+          XIJING.Sound.qteWin();
+          stage.triggerPlayerAttack('defend', `拒1! -${ur.dealt}`, '#38BDF8');
+          danmaku.shoot('11', '🚫 发动大招【礼貌拒 1】！不接盘、不内耗！', true);
+          b.log.push(`🚫 礼貌拒 1：净空 Debuff + 22 护盾 + ${ur.dealt} 伤害！`);
+          handlePostVictoryOrRefresh(ur.victory);
+        });
+      }
+
+      const btnSy = document.getElementById('btnUltShenyang');
+      if (btnSy) {
+        btnSy.addEventListener('click', () => {
+          const ur = engine.useUltimate('call_shenyang');
+          if (!ur) return;
+          XIJING.Sound.achievement();
+          stage.triggerPlayerAttack('emperor', `沈阳支援-${ur.dealt}!`, '#60A5FA');
+          danmaku.shoot('沈阳', '🧠 铁哥们沈阳空降支援！别怕，照着逻辑干他！', true);
+          b.log.push(`🧠 呼叫沈阳支援：造成 ${ur.dealt} 巨额伤害 + 回复 10 尊严！`);
+          handlePostVictoryOrRefresh(ur.victory);
+        });
+      }
+
+      document.getElementById('btnEndTurn').addEventListener('click', () => {
+        const er = engine.endPlayerTurn();
+        if (!er) return;
+        if (er.stunned) {
+          danmaku.shoot('cc哥哥', '对手被大饼糊脸晕了一回合，笑死！');
+          b.log.push(`😵 ${er.intentLabel}`);
+          renderCurrentView();
+          return;
+        }
+        if (er.needEnemyQte) {
+          stage.playPlayerAction('sweat', 0);
+          danmaku.shoot('唐凯杰', `⚡ 敌人发动逻辑突袭：${er.intent.label}！`, true);
+          qteModal.open(
+            er.qte,
+            (chosen) => {
+              const qres = engine.resolveEnemyQte(er.intent, chosen);
+              notifyAchievements(qres.unlockedAchs);
+              if (qres.victory) {
+                danmaku.shoot('11', '嘴硬反杀直接带走对手！', true);
+                handlePostVictoryOrRefresh(qres.victory);
+                return;
+              }
+              if (qres.qteSuccess) {
+                stage.triggerPlayerAttack('emperor', `反击-${qres.counter}`, '#95EC69');
+                b.log.push(`👑 顶住质检！反打 ${qres.counter} 伤并大幅减伤！`);
+              } else {
+                stage.triggerEnemyAttack(`-${qres.hpLost}`, qres.hpLost === 0);
+                b.log.push(`💥 逻辑质检失败！受到 ${qres.hpLost} 点重击！`);
+              }
+              if (qres.revived) {
+                danmaku.shoot('系统', '🛡️ 触发【成年人的体面】免死锁血 22 点！', true);
+              }
+              renderCurrentView();
+            },
+            engine.getQteDurationMs()
+          );
+          return;
+        }
+
+        if (er.rawDmg > 0) {
+          stage.triggerEnemyAttack(er.hpLost > 0 ? `-${er.hpLost}` : '完美格挡!', er.hpLost === 0);
+        }
+        b.log.push(
+          `👹 对手【${er.intentLabel}】${er.rawDmg > 0 ? `：格挡 ${er.blocked}，损失 ${er.hpLost} 尊严` : ''}${
+            er.dotDmg > 0 ? `（持续掉血 -${er.dotDmg}）` : ''
+          }`
+        );
+        if (er.revived) {
+          XIJING.Sound.achievement();
+          danmaku.shoot('系统', '🛡️ 触发【成年人的体面】免死锁血 22 点 + 20 护盾！', true);
+        }
+        renderCurrentView();
+      });
+    }
+
+    function handlePostVictoryOrRefresh(victory) {
+      if (!victory) {
+        renderCurrentView();
+        return;
+      }
+      XIJING.Sound.achievement();
+      showToast('🎉', `战斗胜利！+${XIJING.formatMoney(victory.rewardMoney)}，📘+${victory.rewardStudy}`);
+      if (victory.stockNote) showToast('📈', victory.stockNote);
+      notifyAchievements(victory.unlockedAchs);
+      danmaku.shoot('沈阳', `漂亮！拿下这局！现金+${victory.rewardMoney} 实力+${victory.rewardStudy}`, true);
+      setTimeout(() => renderCurrentView(), 320);
+    }
+
+    function renderRestView() {
+      const r = engine.run;
+      const act = engine.getCurrentAct();
+      els.battleHud.classList.add('hidden');
+      stage.configure({
+        scene: 'study',
+        outfit: act.outfit,
+        enemySprite: 'shenyang',
+        relics: r.relics,
+        playerAction: 'study'
+      });
+      els.stageSceneTag.textContent = '📚 图书馆篝火 · 休整强化';
+      els.stageStatusText.textContent = '三选一稳健发育';
+
+      els.playArea.innerHTML = `
+        <div class="panel-card">
+          <div class="panel-speaker">安全区休整 · 暖气十足</div>
+          <div class="panel-title">难得的喘息时刻，你打算怎么利用？</div>
+          <div class="option-list">
+            <button type="button" class="option-btn" data-rest="heal">
+              <div class="option-head"><span>💬 找沈阳和盛俊辉语音倒苦水</span><span class="fx-tag pos">👑 +26</span></div>
+              <div class="option-desc">在 Black Bean Star 兄弟安全区彻底回血心态，备战精英与 Boss！</div>
+            </button>
+            <button type="button" class="option-btn" data-rest="study">
+              <div class="option-head"><span>📘 图书馆闭关狂刷初会与实务</span><span class="fx-tag pos">📘 大幅提升</span></div>
+              <div class="option-desc">手机免打扰！大幅提升【实力降维】伤害并冲刺初级会计合格证！</div>
+            </button>
+            <button type="button" class="option-btn" data-rest="upgrade">
+              <div class="option-head"><span>⚡ 复盘阿鸡哥笔记 · 强化全部招式</span><span class="fx-tag neu">全招式 +1 级</span></div>
+              <div class="option-desc">永久强化本局【硬刚立规矩】【体面护盾】【实力降维】数值！</div>
+            </button>
+          </div>
+        </div>
+      `;
+
+      els.playArea.querySelectorAll('.option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ch = btn.getAttribute('data-rest');
+          XIJING.Sound.qteWin();
+          const res = engine.applyRestAction(ch);
+          showToast('📚', res.msg);
+          notifyAchievements(res.unlockedAchs);
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderShopView() {
+      const r = engine.run;
+      const act = engine.getCurrentAct();
+      els.battleHud.classList.add('hidden');
+      stage.configure({
+        scene: 'campus',
+        outfit: act.outfit,
+        enemySprite: null,
+        relics: r.relics,
+        playerAction: 'pay'
+      });
+      els.stageSceneTag.textContent = '🏪 校园小卖部 & 校外兼职';
+      els.stageStatusText.textContent = `当前余额 ${XIJING.formatMoney(r.money)}`;
+
+      const itemsHtml = r.shopItems
+        .map(
+          (item) => `
+          <button type="button" class="option-btn" data-buy="${item.id}" ${item.sold || r.money < item.price ? 'disabled' : ''}>
+            <div class="option-head">
+              <span>${item.icon} ${item.name}</span>
+              <span class="fx-tag ${item.sold ? 'neu' : 'pos'}">${item.sold ? '已购入' : XIJING.formatMoney(item.price)}</span>
+            </div>
+            <div class="option-desc">${item.desc}</div>
+          </button>
+        `
+        )
+        .join('');
+
+      els.playArea.innerHTML = `
+        <div class="panel-card">
+          <div class="panel-speaker">补给与搞钱站</div>
+          <div class="panel-title">购置强力遗物，或打波兼职稳赚现金！</div>
+          <div class="option-list">
+            ${itemsHtml}
+            <button type="button" class="option-btn" id="btnPartTime" ${r.shopWorked ? 'disabled' : ''}>
+              <div class="option-head">
+                <span>💼 接校外代账 / 家教兼职</span>
+                <span class="fx-tag pos">${r.shopWorked ? '本层已完成' : `+${XIJING.formatMoney(1100 + r.actIndex * 450)}`}</span>
+              </div>
+              <div class="option-desc">花点精力实打实赚一笔现钱并涨 📘4（轻微消耗 4 尊严）</div>
+            </button>
+          </div>
+          <button type="button" class="primary-btn" id="btnLeaveShop">采购完毕，继续爬塔 →</button>
+        </div>
+      `;
+
+      els.playArea.querySelectorAll('[data-buy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const res = engine.buyShopItem(btn.getAttribute('data-buy'));
+          if (res.ok) {
+            XIJING.Sound.qteWin();
+            showToast('🛍️', res.msg);
+            renderCurrentView();
+          } else {
+            showToast('⚠️', res.msg);
+          }
+        });
+      });
+
+      const pt = document.getElementById('btnPartTime');
+      if (pt) {
+        pt.addEventListener('click', () => {
+          const res = engine.doShopPartTime();
+          if (res.ok) {
+            XIJING.Sound.msgPop();
+            showToast('💼', res.msg);
+            renderCurrentView();
+          }
+        });
+      }
+
+      document.getElementById('btnLeaveShop').addEventListener('click', () => {
+        engine.leaveShop();
+        renderCurrentView();
+      });
+    }
+
+    function renderRewardView() {
+      const r = engine.run;
+      els.battleHud.classList.add('hidden');
+      stage.playPlayerAction('pay', 1500);
+      els.stageSceneTag.textContent = '🎁 战利品三选一';
+      els.stageStatusText.textContent = '挑选一件强力梗味遗物！';
+
+      const relsHtml = r.rewardRelics
+        .map(
+          (rel) => `
+          <button type="button" class="option-btn" data-pick="${rel.id}">
+            <div class="option-head">
+              <span>${rel.icon} ${rel.name}</span>
+              <span class="fx-tag pos">${rel.rarity.toUpperCase()}</span>
+            </div>
+            <div class="option-desc">${rel.desc}</div>
+          </button>
+        `
+        )
+        .join('');
+
+      els.playArea.innerHTML = `
+        <div class="panel-card">
+          <div class="panel-speaker">精英 / Boss 战利品掉落</div>
+          <div class="panel-title">选择 1 件遗物强化你的流派构筑！</div>
+          <div class="option-list">${relsHtml}</div>
+          <button type="button" class="secondary-btn" id="btnSkipRelic">放弃遗物，改为拿 ¥800 现金</button>
+        </div>
+      `;
+
+      els.playArea.querySelectorAll('[data-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-pick');
+          const rel = engine.relicsMap[id];
+          XIJING.Sound.achievement();
+          engine.pickRewardRelic(id);
+          if (rel) showToast(rel.icon, `装备遗物【${rel.name}】！`);
+          renderCurrentView();
+        });
+      });
+
+      document.getElementById('btnSkipRelic').addEventListener('click', () => {
+        engine.run.money += 800;
+        engine.pickRewardRelic(null);
+        showToast('💰', '改领 ¥800 现金！');
+        renderCurrentView();
+      });
+    }
+
+    function renderActClearView() {
+      const r = engine.run;
+      const curAct = engine.getCurrentAct();
+      const nextAct = engine.acts[r.actIndex + 1];
+      els.battleHud.classList.add('hidden');
+      stage.playPlayerAction('emperor', 1800);
+      els.stageSceneTag.textContent = `🎉 ${curAct.name} 通关！`;
+      els.stageStatusText.textContent = `准备迈向：${nextAct.name}`;
+
+      els.playArea.innerHTML = `
+        <div class="panel-card">
+          <div class="panel-speaker">阶段通关 · 人生进入下一幕</div>
+          <div class="panel-title">告别【${curAct.name}】，踏入【${nextAct.name}】</div>
+          <div class="panel-body">
+            下一阶段：<b>${nextAct.period}</b><br>
+            ${nextAct.intro}<br><br>
+            进入新幕将自动结算家里托举资金、学费扣缴（按你的天赋与综测/实力享奖学金减免），并回复大量尊严心态，像素俊杰也会换上新阶段造型！
+          </div>
+          <button type="button" class="primary-btn" id="btnNextAct">迈入 ${nextAct.name} →</button>
+        </div>
+      `;
+
+      document.getElementById('btnNextAct').addEventListener('click', () => {
+        XIJING.Sound.achievement();
+        const res = engine.advanceToNextAct();
+        if (res && !res.ending) {
+          showToast('🎓', `进入${res.act.name}！家里托举+${XIJING.formatMoney(res.support)}，实缴学费-${XIJING.formatMoney(res.tuition)}，回复+${res.heal}尊严`);
+          danmaku.shoot('沈阳', `欢迎来到【${res.act.name}】！继续稳住节奏！`, true);
+        }
+        renderCurrentView();
+      });
+    }
+
+    // =========================================================================
+    // MODALS: TALENTS, DEX, ENDING
+    // =========================================================================
+    function openTalentModal() {
+      const m = engine.meta;
+      const branches = ['精神胜利流', '听劝觉醒流', '民办理财流', '兄弟羁绊流'];
+      const html = branches
+        .map((br) => {
+          const items = data.relics.talents
+            .filter((t) => t.branch === br)
+            .map((t) => {
+              const lvl = engine.getTalentLevel(t.id);
+              const maxed = lvl >= t.maxLevel;
+              const cost = maxed ? 0 : t.costs[lvl];
+              return `
+                <div class="talent-item">
+                  <div class="talent-head">
+                    <span>${t.icon} ${t.name} (${lvl}/${t.maxLevel})</span>
+                    <button type="button" class="buy-talent-btn" data-tid="${t.id}" ${maxed || m.shards < cost ? 'disabled' : ''}>
+                      ${maxed ? '已满级' : `✨ ${cost} 升级`}
+                    </button>
+                  </div>
+                  <div class="talent-desc">${t.desc}</div>
+                </div>
+              `;
+            })
+            .join('');
+          return `<div style="font-size:12px;font-weight:900;color:var(--wx-green);margin-top:4px">${br}</div>${items}`;
+        })
+        .join('');
+
+      els.talentOverlay.innerHTML = `
+        <div class="sheet-card">
+          <div class="sheet-header">
+            <span>✨ 平行时空天赋树（碎片：${m.shards}）</span>
+            <button type="button" class="icon-btn" id="btnCloseTalents">✕</button>
+          </div>
+          <div class="sheet-body">
+            <div style="font-size:11.5px;color:var(--wx-text-muted)">每局结算自动获得记忆碎片，点亮天赋后在所有新平行时空永久生效！</div>
+            ${html}
+          </div>
+        </div>
+      `;
+      els.talentOverlay.classList.remove('hidden');
+
+      document.getElementById('btnCloseTalents').addEventListener('click', () => {
+        els.talentOverlay.classList.add('hidden');
+      });
+
+      els.talentOverlay.querySelectorAll('.buy-talent-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const res = engine.buyTalent(btn.getAttribute('data-tid'));
+          if (res.ok) {
+            XIJING.Sound.achievement();
+            showToast('✨', '平行时空天赋已强化！新开局立刻生效！');
+            syncPrefs();
+            openTalentModal();
+          }
+        });
+      });
+    }
+
+    function openDexModal() {
+      const m = engine.meta;
+      const unlocked = new Set(m.unlockedEndings);
+      const achs = new Set(m.achievements);
+
+      const endHtml = data.endings.endings
+        .map((e) => {
+          const open = unlocked.has(e.id);
+          return `
+            <div class="dex-item ${open ? '' : 'locked'}">
               <div class="dex-item-head">
-                <span>${isOpen ? a.icon : '🔒'} ${a.title}</span>
-                <span class="cat-tag">${isOpen ? '已获得' : '未达成'}</span>
+                <span>${open ? e.emoji : '🔒'} ${open ? `《${e.title}》` : '？？？未解锁结局'}</span>
+                <span class="tier-pill tier-${e.tier}">${e.badge}</span>
+              </div>
+              <div class="dex-item-desc">${open ? `“${e.quote}”` : `提示：${e.hint}`}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const achHtml = data.endings.achievements
+        .map((a) => {
+          const open = achs.has(a.id);
+          return `
+            <div class="dex-item ${open ? '' : 'locked'}">
+              <div class="dex-item-head">
+                <span>${open ? a.icon : '🔒'} ${a.title}</span>
+                <span class="mini-tag ${open ? 'ok' : ''}">${open ? '已达成' : '未达成'}</span>
               </div>
               <div class="dex-item-desc">${a.desc}</div>
             </div>
@@ -598,145 +941,176 @@
       els.dexOverlay.innerHTML = `
         <div class="sheet-card">
           <div class="sheet-header">
-            <span>🏆 结局图鉴 (${save.unlockedEndings.length}/${data.endings.length}) · 最高 ${save.bestMonths} 月</span>
+            <span>🏆 图鉴 (${m.unlockedEndings.length}/${data.endings.endings.length}) · 最高 ${m.bestFloor}/35层</span>
             <button type="button" class="icon-btn" id="btnCloseDex">✕</button>
           </div>
           <div class="sheet-body">
-            <div style="font-size:12px;font-weight:800;color:var(--wx-text-muted)">全部结局（12个）</div>
-            ${endingItemsHtml}
-            <div style="font-size:12px;font-weight:800;color:var(--wx-text-muted);margin-top:6px">隐藏成就（${save.achievements.length}/5）</div>
+            <div style="font-size:12px;font-weight:900;color:var(--wx-text-muted)">全部结局（10个）</div>
+            ${endHtml}
+            <div style="font-size:12px;font-weight:900;color:var(--wx-text-muted);margin-top:6px">全成就（${m.achievements.length}/${data.endings.achievements.length}）</div>
             ${achHtml}
           </div>
         </div>
       `;
       els.dexOverlay.classList.remove('hidden');
-
       document.getElementById('btnCloseDex').addEventListener('click', () => {
         els.dexOverlay.classList.add('hidden');
       });
     }
 
-    function startNewRun() {
-      inputLocked = false;
-      engine.reset();
-      feed.clear();
-      renderStats();
-      renderCurrentCard();
-      feed.streamMessages(
-        [
-          { sender: '系统通知', isSystem: true, text: '📅 2026年9月 · 压哨调剂进入西京学院会计专硕' },
-          { sender: 'Gray', text: '西京三年正式开局！先守住学费和初会，别乱扣1啊兄弟' },
-          { sender: '唐老板', text: '温馨提示：你目前还欠着升学宴和考研上岸饭 2 张大饼 🫓' }
-        ],
-        false
-      );
+    function openEndingModal(ending) {
+      const r = engine.run;
+      const act = engine.getCurrentAct();
+      const m = engine.meta;
+      const totalE = data.endings.endings.length;
+
+      els.endingOverlay.innerHTML = `
+        <div class="ending-modal">
+          <div class="ending-top">
+            <span style="font-size:12px;font-weight:800;color:var(--wx-text-muted)">第 ${r.timelineId} 平行时空战报</span>
+            <span class="tier-pill tier-${ending.tier}">${ending.badge}</span>
+          </div>
+          <div class="ending-hero">
+            <canvas id="endPixelCanvas" class="pixel-canvas" style="width:66px;height:66px;border-radius:12px;border:1.5px solid var(--wx-border);background:#E8F2EC;flex-shrink:0"></canvas>
+            <div>
+              <div class="ending-title">${ending.emoji} 《${ending.title}》</div>
+              <div class="ending-sub">${act.name} · 共闯过 ${r.totalFloorsCleared}/35 层</div>
+            </div>
+          </div>
+          <div class="ending-quote-box">“${ending.quote}”</div>
+          <div class="ending-summary">${ending.summary}</div>
+          <div class="ending-metrics">
+            <div class="metric-box"><div class="metric-box-label">✨ 获得记忆碎片</div><div class="metric-box-val" style="color:var(--wx-green)">+${r.earnedShards}</div></div>
+            <div class="metric-box"><div class="metric-box-label">🎒 收集遗物</div><div class="metric-box-val">${r.relics.length} 件</div></div>
+            <div class="metric-box"><div class="metric-box-label">🫓 欠大饼</div><div class="metric-box-val">${r.pie} 张</div></div>
+          </div>
+          <div class="ending-actions">
+            <button type="button" class="secondary-btn" id="btnCopyShare">📋 复制战绩文案</button>
+            <button type="button" class="secondary-btn" id="btnSavePng">🖼️ 保存海报 PNG</button>
+          </div>
+          <button type="button" class="primary-btn" id="btnGoTalents">✨ 花费记忆碎片点天赋（现有 ${m.shards}）</button>
+          <button type="button" class="secondary-btn" id="btnNextTimeline">↻ 开启第 ${m.timelineCount + 1} 平行时空</button>
+        </div>
+      `;
+      els.endingOverlay.classList.remove('hidden');
+
+      const ec = document.getElementById('endPixelCanvas');
+      if (ec) {
+        ec.width = 40;
+        ec.height = 40;
+        const ectx = ec.getContext('2d');
+        ectx.imageSmoothingEnabled = false;
+        XIJING.renderJunjieToCanvas(ectx, 4, 4, 32, ending.pose || 'idle', act.outfit);
+      }
+
+      document.getElementById('btnCopyShare').addEventListener('click', () => {
+        const text = XIJING.buildShareText(r, act, ending, m, totalE);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('📋', '战绩文案已复制！快发群里！'));
+        } else {
+          showToast('⚠️', '请截屏分享战绩');
+        }
+      });
+
+      document.getElementById('btnSavePng').addEventListener('click', () => {
+        try {
+          const canvas = XIJING.renderPosterCanvas(r, act, ending, m, totalE);
+          const a = document.createElement('a');
+          a.download = `零下三度的皇帝_第${r.timelineId}时空_${ending.id}.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+          showToast('🖼️', '高清像素战报海报已导出！');
+        } catch (e) {
+          showToast('⚠️', '导出失败，可直接截屏');
+        }
+      });
+
+      document.getElementById('btnGoTalents').addEventListener('click', () => {
+        openTalentModal();
+      });
+
+      document.getElementById('btnNextTimeline').addEventListener('click', () => {
+        els.endingOverlay.classList.add('hidden');
+        beginNewRun();
+      });
     }
 
-    // Bind interactive controls
-    els.btnChoiceLeft.addEventListener('click', () => {
-      if (inputLocked || engine.state.ended) return;
-      if (currentSwipeCtrl) currentSwipeCtrl.triggerCommit('left');
-      else handleDecision('left');
-    });
-    els.btnChoiceRight.addEventListener('click', () => {
-      if (inputLocked || engine.state.ended) return;
-      if (currentSwipeCtrl) currentSwipeCtrl.triggerCommit('right');
-      else handleDecision('right');
-    });
+    function beginNewRun() {
+      danmaku.clearHistory();
+      engine.startNewRun();
+      renderCurrentView();
+      danmaku.shootBurst([
+        { sender: '系统', text: `✨ 第 ${engine.run.timelineId} 平行时空启动！回到实验中学发育期！`, pinned: true },
+        { sender: '沈阳', text: '新时空开局！记得规划路线，精英怪有遗物掉！' },
+        { sender: '唐凯杰', text: '让我看看你这次能不能打赢鼓山班长和西京心魔！' }
+      ]);
+    }
 
-    // Hover preview dots on desktop buttons
-    els.btnChoiceLeft.addEventListener('mouseenter', () => setPreviewDots('left'));
-    els.btnChoiceLeft.addEventListener('mouseleave', () => setPreviewDots(null));
-    els.btnChoiceRight.addEventListener('mouseenter', () => setPreviewDots('right'));
-    els.btnChoiceRight.addEventListener('mouseleave', () => setPreviewDots(null));
-
-    // Keyboard support (Left/A, Right/D)
-    document.addEventListener('keydown', (e) => {
-      if (
-        inputLocked ||
-        engine.state.ended ||
-        !els.splashOverlay.classList.contains('hidden') ||
-        !els.qteOverlay.classList.contains('hidden') ||
-        !els.dexOverlay.classList.contains('hidden') ||
-        !els.chatDrawerOverlay.classList.contains('hidden')
-      ) {
-        return;
-      }
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        if (currentSwipeCtrl) currentSwipeCtrl.triggerCommit('left');
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        if (currentSwipeCtrl) currentSwipeCtrl.triggerCommit('right');
-      }
-    });
-
-    els.btnStartGame.addEventListener('click', () => {
+    // Bind global controls
+    els.btnStartRun.addEventListener('click', () => {
       els.splashOverlay.classList.add('hidden');
-      startNewRun();
+      beginNewRun();
     });
-
-    // Interactive click easter eggs on Pixel Junjie (both splash and in-game stage)
-    els.splashPixelCanvas.addEventListener('click', () => {
-      const nextAct = interactiveActions[easterIdx % interactiveActions.length];
-      easterIdx++;
-      splashStage.setAction(nextAct, 2200, 'idle');
-      XIJING.Sound.msgPop();
-    });
-
-    els.pixelStageBar.addEventListener('click', () => {
-      const nextAct = interactiveActions[easterIdx % interactiveActions.length];
-      easterIdx++;
-      setPixelReaction(nextAct, 2000);
-      XIJING.Sound.msgPop();
-    });
-
+    els.btnSplashTalents.addEventListener('click', openTalentModal);
     els.btnSplashDex.addEventListener('click', openDexModal);
+    els.btnTalents.addEventListener('click', openTalentModal);
     els.btnDex.addEventListener('click', openDexModal);
-
-    els.btnRestart.addEventListener('click', () => {
+    els.btnHome.addEventListener('click', () => {
+      syncPrefs();
       els.endingOverlay.classList.add('hidden');
-      els.qteOverlay.classList.add('hidden');
-      startNewRun();
-      showToast('↻', '已重新入学西京学院（2026年9月）！');
+      els.splashOverlay.classList.remove('hidden');
     });
 
-    els.btnTheme.addEventListener('click', () => {
-      const nextTheme = engine.getSave().theme === 'dark' ? 'light' : 'dark';
-      engine.setTheme(nextTheme);
-      syncPreferencesUI();
+    els.btnEmperorAscend.addEventListener('click', () => {
+      if (!engine.run || engine.run.dignity < engine.run.maxDignity) return;
+      XIJING.Sound.achievement();
+      danmaku.shoot('11', '👑 牲畜的血液怎么能沾染皇帝！朕原地登基！', true);
+      engine.triggerEmperorAscension();
+      renderCurrentView();
     });
 
+    // Click pixel theater to make Junjie emote!
+    let emoteIdx = 0;
+    const emotes = ['emperor', 'defend', 'type_one', 'pie', 'freeze', 'study', 'pay'];
+    els.pixelTheater.addEventListener('click', () => {
+      stage.playPlayerAction(emotes[emoteIdx % emotes.length], 1100);
+      emoteIdx++;
+      XIJING.Sound.msgPop();
+    });
+
+    els.btnDanmakuLog.addEventListener('click', () => {
+      els.danmakuDrawerOverlay.classList.remove('hidden');
+    });
+    els.btnCloseDmDrawer.addEventListener('click', () => {
+      els.danmakuDrawerOverlay.classList.add('hidden');
+    });
+    els.btnToggleDanmaku.addEventListener('click', () => {
+      engine.setPreference('danmakuEnabled', !engine.meta.danmakuEnabled);
+      syncPrefs();
+    });
     els.btnSound.addEventListener('click', () => {
-      const nextSound = !engine.getSave().soundEnabled;
-      engine.setSoundEnabled(nextSound);
-      syncPreferencesUI();
-      if (nextSound) XIJING.Sound.msgPop();
+      engine.setPreference('soundEnabled', !engine.meta.soundEnabled);
+      syncPrefs();
+      if (engine.meta.soundEnabled) XIJING.Sound.msgPop();
+    });
+    els.btnTheme.addEventListener('click', () => {
+      engine.setPreference('theme', engine.meta.theme === 'dark' ? 'light' : 'dark');
+      syncPrefs();
     });
 
-    els.groupFeedBar.addEventListener('click', () => {
-      els.chatDrawerOverlay.classList.remove('hidden');
-      els.groupDrawerList.scrollTop = els.groupDrawerList.scrollHeight;
-    });
-
-    els.btnCloseDrawer.addEventListener('click', () => {
-      els.chatDrawerOverlay.classList.add('hidden');
-    });
-
-    // Click backdrop to close passive overlays
-    [els.dexOverlay, els.chatDrawerOverlay].forEach((ov) => {
+    [els.talentOverlay, els.dexOverlay, els.danmakuDrawerOverlay].forEach((ov) => {
       ov.addEventListener('click', (e) => {
         if (e.target === ov) ov.classList.add('hidden');
       });
     });
 
-    syncPreferencesUI();
-    renderStats();
-    renderCurrentCard();
+    syncPrefs();
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     initApp().catch((err) => {
       console.error(err);
-      alert(err.message || '游戏初始化失败');
+      alert(err.message || '初始化失败');
     });
   });
 })(window);

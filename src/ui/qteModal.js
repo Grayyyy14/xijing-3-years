@@ -1,6 +1,4 @@
 (function (global) {
-  const DURATION_MS = 3500; // 3.5s crisp countdown displayed as 3.5 -> 0.0s
-
   class QteModal {
     constructor(overlayEl) {
       this.overlayEl = overlayEl;
@@ -8,7 +6,8 @@
       this.resolved = false;
     }
 
-    open(qte, onResolve) {
+    open(qte, onResolve, durationMs) {
+      const DURATION_MS = durationMs || 3500;
       this.resolved = false;
       const el = this.overlayEl;
       el.innerHTML = '';
@@ -20,7 +19,7 @@
       header.className = 'qte-header';
       header.innerHTML = `
         <span class="qte-alert-pill">⚡ 限时嘴硬找补 QTE</span>
-        <span class="qte-timer" id="qteTimerText">3.5s</span>
+        <span class="qte-timer" id="qteTimerText">${(DURATION_MS / 1000).toFixed(1)}s</span>
       `;
 
       const barTrack = document.createElement('div');
@@ -41,7 +40,7 @@
 
       const prompt = document.createElement('div');
       prompt.className = 'qte-tip';
-      prompt.textContent = '3 秒内选出最“俊杰味”的找补话术保住尊严（👑+15 / 失败 👑-15）：';
+      prompt.textContent = '限时选出最“俊杰味”的话术反制（答对暴击/回尊严，失误受重击）：';
 
       const optList = document.createElement('div');
       optList.className = 'qte-options';

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>西京三年：零下三度的皇帝</title>
+  <title>零下三度的皇帝 v2.0 · 平行时空像素爬塔</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,188 +12,174 @@
       <!-- Toast Notifications -->
       <div class="toast-stack" id="toastStack"></div>
 
-      <!-- WeChat Top Nav Bar -->
+      <!-- Top Navigation Bar -->
       <header class="wx-topbar">
         <div class="topbar-left">
-          <button type="button" class="icon-btn" id="btnRestart" title="重开一局">↻</button>
-          <button type="button" class="icon-btn dex-btn" id="btnDex" title="结局图鉴与成就">🏆 <span id="dexCount">0/12</span></button>
+          <button type="button" class="icon-btn" id="btnHome" title="返回平行时空入口">⌂</button>
+          <button type="button" class="icon-btn pill-btn" id="btnTalents" title="平行时空天赋树">✨<span id="shardCount">0</span></button>
+          <button type="button" class="icon-btn pill-btn" id="btnDex" title="结局图鉴与成就">🏆<span id="dexCount">0/10</span></button>
         </div>
         <div class="topbar-center">
-          <div class="topbar-title">西京三年</div>
+          <div class="topbar-title" id="actTitle">实验中学</div>
           <div class="topbar-sub">
-            <span class="month-pill" id="monthDate">2026年9月</span>
-            <span id="monthProgress">第 1/36 月</span>
+            <span class="month-pill" id="floorPill">第1幕 · 0/7层</span>
           </div>
         </div>
         <div class="topbar-right">
+          <button type="button" class="icon-btn" id="btnDanmakuLog" title="查看弹幕记录/开关">💬</button>
           <button type="button" class="icon-btn" id="btnSound" title="开关音效">🔊</button>
-          <button type="button" class="icon-btn" id="btnTheme" title="切换暗亮模式">🌙</button>
+          <button type="button" class="icon-btn" id="btnTheme" title="暗亮切换">🌙</button>
         </div>
       </header>
 
-      <!-- Four Core Stats & Hidden Badges -->
+      <!-- Core Stats + Relics Strip -->
       <section class="stats-panel">
         <div class="stats-grid">
           <div class="stat-item" data-stat="money">
-            <span class="preview-dot"></span>
             <div class="stat-head">
               <span class="stat-label">💰余额</span>
-              <span class="stat-value" id="valMoney">¥32,000</span>
+              <span class="stat-value" id="valMoney">¥1,200</span>
             </div>
-            <div class="stat-track">
-              <div class="stat-fill money" id="barMoney" style="width: 90%"></div>
-            </div>
+            <div class="stat-track"><div class="stat-fill money" id="barMoney" style="width:30%"></div></div>
           </div>
-
           <div class="stat-item" data-stat="dignity">
-            <span class="preview-dot"></span>
             <div class="stat-head">
               <span class="stat-label">👑尊严</span>
-              <span class="stat-value" id="valDignity">50</span>
+              <span class="stat-value" id="valDignity">64/80</span>
             </div>
-            <div class="stat-track">
-              <div class="stat-fill dignity" id="barDignity" style="width: 50%"></div>
-            </div>
+            <div class="stat-track"><div class="stat-fill dignity" id="barDignity" style="width:80%"></div></div>
           </div>
-
           <div class="stat-item" data-stat="social">
-            <span class="preview-dot"></span>
             <div class="stat-head">
               <span class="stat-label">🤝社交</span>
-              <span class="stat-value" id="valSocial">50</span>
+              <span class="stat-value" id="valSocial">55</span>
             </div>
-            <div class="stat-track">
-              <div class="stat-fill social" id="barSocial" style="width: 50%"></div>
-            </div>
+            <div class="stat-track"><div class="stat-fill social" id="barSocial" style="width:55%"></div></div>
           </div>
-
           <div class="stat-item" data-stat="study">
-            <span class="preview-dot"></span>
             <div class="stat-head">
-              <span class="stat-label">📘初会</span>
-              <span class="stat-value" id="valStudy">10</span>
+              <span class="stat-label">📘实力</span>
+              <span class="stat-value" id="valStudy">12</span>
             </div>
-            <div class="stat-track">
-              <div class="stat-fill study" id="barStudy" style="width: 10%"></div>
-            </div>
+            <div class="stat-track"><div class="stat-fill study" id="barStudy" style="width:12%"></div></div>
           </div>
         </div>
 
-        <div class="badges-row">
-          <span class="badge-chip" id="badgePie" title="欠兄弟请客大饼数（达8张触发隐藏结局，清零方可冲真结局）">🫓 欠大饼: 2</span>
-          <span class="badge-chip" id="badgeFrost" title="被子龙逼去零下三度空教室的夜数（5夜解锁战神成就，7夜物理飞升）">🥶 空教室: 0夜</span>
-          <span class="badge-chip" id="badgeCert" title="初级会计合格证 / 综测奖学金进度">📜 综测: 0</span>
+        <div class="sub-strip">
+          <div class="counters-mini">
+            <span class="mini-tag" id="tagPie">🫓0</span>
+            <span class="mini-tag" id="tagFrost">🥶0</span>
+            <span class="mini-tag" id="tagCert">📜综测0</span>
+            <button type="button" class="emperor-ascend-btn hidden" id="btnEmperorAscend">👑 原地登基</button>
+          </div>
+          <div class="relics-strip" id="relicsStrip" title="已收集遗物（点击查看效果）">
+            <span class="relic-empty">暂无遗物</span>
+          </div>
         </div>
       </section>
 
-      <!-- Main Card Arena -->
-      <main class="arena">
-        <!-- Live Anime Pixel Junjie Stage -->
-        <div class="pixel-stage-bar" id="pixelStageBar" title="点击俊杰触发互动彩蛋">
-          <div class="pixel-diorama-wrap">
-            <canvas id="pixelDioramaCanvas" class="pixel-canvas"></canvas>
+      <!-- BIG PIXEL STAGE + FLOATING DANMAKU OVERLAY -->
+      <section class="pixel-theater" id="pixelTheater">
+        <canvas id="bigPixelCanvas" class="pixel-canvas big-pixel-canvas"></canvas>
+
+        <!-- Real-time Bilibili/Douyin-style Floating Danmaku -->
+        <div class="danmaku-layer" id="danmakuLayer"></div>
+
+        <!-- Battle HUD overlay (visible only during combat) -->
+        <div class="battle-hud hidden" id="battleHud">
+          <div class="hud-left">
+            <span class="hud-chip ap-chip" id="hudAp">⚡ 2/2</span>
+            <span class="hud-chip shield-chip" id="hudBlock">🛡️ 0</span>
+            <span class="hud-debuffs" id="hudDebuffs"></span>
           </div>
-          <div class="pixel-stage-info">
-            <div class="pixel-stage-head">
-              <span class="pixel-action-badge" id="pixelActionBadge">待机中</span>
-              <span class="pixel-tap-hint">点他互动 ✨</span>
+          <div class="hud-right">
+            <div class="enemy-name-row">
+              <span id="hudEnemyName">敌人</span>
+              <span id="hudEnemyHpText">40/40</span>
             </div>
-            <div class="pixel-speech-line" id="pixelSpeechLine">西京学院日常营业中…</div>
-          </div>
-        </div>
-
-        <div class="card-stage" id="cardStage">
-          <div class="card-ghost"></div>
-          <!-- Event card dynamically injected here -->
-        </div>
-
-        <div class="choice-buttons">
-          <button type="button" class="choice-btn left" id="btnChoiceLeft">
-            <div class="choice-btn-head">
-              <span>← 左滑 / 经典俊杰</span>
+            <div class="enemy-hp-track">
+              <div class="enemy-hp-fill" id="hudEnemyHpBar" style="width:100%"></div>
             </div>
-            <div class="choice-btn-desc" id="descChoiceLeft">加载中...</div>
-          </button>
-
-          <button type="button" class="choice-btn right" id="btnChoiceRight">
-            <div class="choice-btn-head">
-              <span>觉醒硬刚 / 右滑 →</span>
-            </div>
-            <div class="choice-btn-desc" id="descChoiceRight">加载中...</div>
-          </button>
-        </div>
-      </main>
-
-      <!-- Bottom Live WeChat Group Feed -->
-      <section class="group-feed">
-        <div class="group-feed-bar" id="groupFeedBar" title="点击展开完整群聊记录">
-          <div class="group-feed-title">
-            <span class="online-dot"></span>
-            <span>新石溪 (11)</span>
-          </div>
-          <div class="group-feed-right">
-            <span id="groupStatus">在线 6 人</span>
-            <span>· 记录(<span id="msgCount">0</span>) ▴</span>
           </div>
         </div>
-        <div class="group-feed-list" id="groupMiniList"></div>
+
+        <!-- Stage bottom caption bar -->
+        <div class="stage-caption-bar" id="stageCaptionBar">
+          <span id="stageSceneTag">🏫 实验中学</span>
+          <span id="stageStatusText">点击像素俊杰可互动 ✨</span>
+        </div>
       </section>
 
-      <!-- Start Splash Screen -->
+      <!-- DYNAMIC PLAYGROUND (Map / Event / Battle / Rest / Shop / Reward / Act Clear) -->
+      <main class="play-area" id="playArea"></main>
+
+      <!-- START SPLASH OVERLAY -->
       <div class="overlay" id="splashOverlay">
         <div class="splash-card">
           <div class="splash-hero-row">
             <canvas id="splashPixelCanvas" class="pixel-canvas splash-pixel-canvas" title="点我切换动作"></canvas>
             <div class="splash-hero-text">
-              <span class="splash-badge">王权式生存模拟 · 新石溪出品</span>
-              <h1 class="splash-title">《西京三年：零下三度的皇帝》</h1>
+              <span class="splash-badge">v2.0 平行时空像素肉鸽爬塔</span>
+              <h1 class="splash-title">《零下三度的皇帝》</h1>
+              <div class="splash-meta-line">5 大幕 · 35 层 · 20+ 像素对手 · 16 遗物</div>
             </div>
           </div>
-          <div class="splash-quote">
-            “现实里一步步退让，退到零下几度的空教室里自我流放；精神上却能在原地登基，给每一次退场披上一件体面的龙袍。”
+
+          <div class="splash-quote" id="splashLegacyQuote">
+            “从实验中学的发育期、鼓山中学真假石俊杰，一路杀穿五年民办与西京零下三度——平行时空重开，这一次把命运握在自己手里！”
           </div>
+
           <div class="splash-rules">
-            <div>📅 <b>目标</b>：扮演压哨调剂进西京学院会计专硕的石俊杰，熬过 <b>36 个月</b>（2026.9 – 2029.6）。</div>
-            <div>💰 <b>硬骨头</b>：每年 9 月强制扣缴 <b>¥30,000</b> 学费（综测/实力达标可搏 ¥10,000 奖学金减免），每年 5 月初会考试（📘≥80过线），每年 1 月兄弟催请客！</div>
-            <div>⚖️ <b>平衡法则</b>：余额归零破产；尊严/社交归零或爆满 100 均会触发爆笑结局；悬停或拖动卡牌时，顶部绿点会提示受影响的数值。</div>
-            <div>⚡ <b>灵魂机制</b>：选憋屈/逻辑漏洞项时，随时触发 <b>...</b> 的 3 秒限时嘴硬找补 QTE！</div>
+            <div>🗼 <b>真实 5 幕时间线</b>：实验中学 → 鼓山中学 → 五年民办长征 → 西京研一研二 → 西京研三终章。</div>
+            <div>⚔️ <b>有挑战的肉鸽对决</b>：每回合 2 点行动点自由组合招式卡、叠盾抗蓄力大招、赢精英掉强力遗物。</div>
+            <div>✨ <b>平行时空传承</b>：每局结算记忆碎片，永久点亮 4 大系天赋树（解锁【礼貌拒 1】【呼叫沈阳支援】等大招）。</div>
+            <div>💬 <b>新石溪实时弹幕</b>：沈阳、唐凯杰、盛俊辉、孔老师、cc哥哥、张磊(磊磊)、阿鸡哥全程高能弹幕护航！</div>
           </div>
-          <button type="button" class="primary-btn" id="btnStartGame">压哨入学，开始西京三年！</button>
-          <button type="button" class="secondary-btn" id="btnSplashDex">查看结局图鉴（12个结局可收集）</button>
+
+          <button type="button" class="primary-btn" id="btnStartRun">进入平行时空 · 开始爬塔！</button>
+          <div class="splash-btn-row">
+            <button type="button" class="secondary-btn" id="btnSplashTalents">✨ 天赋树（<span id="splashShards">0</span> 碎片）</button>
+            <button type="button" class="secondary-btn" id="btnSplashDex">🏆 图鉴与成就</button>
+          </div>
         </div>
       </div>
 
-      <!-- 3s QTE Modal Overlay -->
+      <!-- PARALLEL TIMELINE TALENT TREE OVERLAY -->
+      <div class="overlay hidden" id="talentOverlay"></div>
+
+      <!-- QTE OVERLAY -->
       <div class="overlay hidden" id="qteOverlay"></div>
 
-      <!-- Ending Report Poster Overlay -->
+      <!-- ENDING REPORT OVERLAY -->
       <div class="overlay hidden" id="endingOverlay"></div>
 
-      <!-- Ending Dex Modal Overlay -->
+      <!-- ENDING DEX & ACHIEVEMENTS OVERLAY -->
       <div class="overlay hidden" id="dexOverlay"></div>
 
-      <!-- Full Group Chat Drawer Overlay -->
-      <div class="overlay hidden" id="chatDrawerOverlay">
+      <!-- DANMAKU HISTORY & SETTINGS DRAWER -->
+      <div class="overlay hidden" id="danmakuDrawerOverlay">
         <div class="sheet-card">
           <div class="sheet-header">
-            <span>新石溪 (11) · 完整实时吐槽记录</span>
-            <button type="button" class="icon-btn" id="btnCloseDrawer">✕</button>
+            <span>💬 新石溪弹幕记录</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button type="button" class="icon-btn pill-btn" id="btnToggleDanmaku">弹幕:开</button>
+              <button type="button" class="icon-btn" id="btnCloseDmDrawer">✕</button>
+            </div>
           </div>
-          <div class="sheet-body" id="groupDrawerList"></div>
+          <div class="sheet-body" id="danmakuHistoryList"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Scripts (Classic order for zero-build file:// & HTTP compatibility) -->
+  <!-- Scripts -->
   <script src="src/data/bundle-data.js"></script>
-  <script src="src/engine/state.js"></script>
-  <script src="src/engine/poster.js"></script>
   <script src="src/ui/sound.js"></script>
-  <script src="src/ui/pixelJunjie.js"></script>
-  <script src="src/ui/cardSwipe.js"></script>
-  <script src="src/ui/groupFeed.js"></script>
+  <script src="src/ui/pixelActors.js"></script>
+  <script src="src/ui/danmaku.js"></script>
   <script src="src/ui/qteModal.js"></script>
+  <script src="src/engine/roguelike.js"></script>
+  <script src="src/engine/poster.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

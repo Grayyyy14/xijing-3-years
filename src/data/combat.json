@@ -1,0 +1,612 @@
+{
+  "playerMoves": [
+    {
+      "id": "strike",
+      "name": "硬刚立规矩",
+      "icon": "⚡",
+      "cost": 1,
+      "type": "attack",
+      "baseDmg": 14,
+      "desc": "造成 {dmg} 点气势打击，打破退让反射",
+      "action": "defend"
+    },
+    {
+      "id": "shield",
+      "name": "体面护盾",
+      "icon": "👑",
+      "cost": 1,
+      "type": "defense",
+      "baseBlock": 13,
+      "healDignity": 3,
+      "desc": "获得 {block} 点护盾抵挡伤害，并回复 3 点尊严",
+      "action": "emperor"
+    },
+    {
+      "id": "accounting",
+      "name": "实力降维",
+      "icon": "📘",
+      "cost": 1,
+      "type": "study_attack",
+      "baseDmg": 7,
+      "studyScale": 0.32,
+      "desc": "造成 {dmg} 点专业打击（随📘实力值大幅成长！）",
+      "action": "study"
+    },
+    {
+      "id": "bluff_pie",
+      "name": "嘴硬画饼反制",
+      "icon": "🫓",
+      "cost": 1,
+      "type": "qte_trick",
+      "baseDmg": 10,
+      "desc": "发动嘴硬找补（触发限时QTE！答对暴击 {crit} 伤+叠盾，失误自损）",
+      "action": "pie"
+    }
+  ],
+  "enemies": {
+    "lv_wenjie": {
+      "id": "lv_wenjie",
+      "name": "吕文杰（脚臭预警）",
+      "title": "实验中学同窗",
+      "sprite": "lv_wenjie",
+      "scene": "shiyan",
+      "maxHp": 40,
+      "rewardMoney": 450,
+      "rewardStudy": 4,
+      "introQuote": "刚打完球脱鞋透气，生化毒气弥漫教室！",
+      "danmaku": [
+        { "sender": "cc哥哥", "text": "吕文杰把鞋脱了！全班速撤！" },
+        { "sender": "唐凯杰", "text": "这味儿冲得发育期提前结束了" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "生化脱鞋熏击", "dmg": 9, "debuff": "stink", "debuffTurns": 2 },
+        { "type": "attack", "label": "球场冲撞", "dmg": 12 },
+        { "type": "block_attack", "label": "臭袜防御反击", "dmg": 8, "block": 8 }
+      ]
+    },
+    "shiyan_topper": {
+      "id": "shiyan_topper",
+      "name": "实验中学卷王",
+      "title": "年级前十学霸",
+      "sprite": "student_generic",
+      "scene": "shiyan",
+      "maxHp": 44,
+      "rewardMoney": 500,
+      "rewardStudy": 7,
+      "introQuote": "月考刚结束，卷王拿着满分数学卷路过你桌边。",
+      "danmaku": [
+        { "sender": "沈阳", "text": "初中先打好底子，别光顾着玩啊" },
+        { "sender": "盛俊辉", "text": "Black Bean Star 帮你压阵！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "满分压迫", "dmg": 10 },
+        { "type": "block_attack", "label": "刷题护体", "dmg": 8, "block": 10 },
+        { "type": "heavy", "label": "压轴大题暴击", "dmg": 15 }
+      ]
+    },
+    "chen_zimo_jr": {
+      "id": "chen_zimo_jr",
+      "name": "陈梓末（初中切磋）",
+      "title": "未来大专助教潜质",
+      "sprite": "chen_zimo",
+      "scene": "shiyan",
+      "maxHp": 42,
+      "rewardMoney": 480,
+      "rewardStudy": 6,
+      "introQuote": "课间跟陈梓末争辩一道数学题，谁也不服谁！",
+      "danmaku": [
+        { "sender": "孔老师", "text": "谁能想到多年以后人家大专毕业去当助教了" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "讲台口才试炼", "dmg": 10 },
+        { "type": "attack", "label": "粉笔头点名", "dmg": 11 },
+        { "type": "block_attack", "label": "助教预备式", "dmg": 9, "block": 8 }
+      ]
+    },
+    "chen_jiahao": {
+      "id": "chen_jiahao",
+      "name": "陈佳豪（大头）",
+      "title": "脾气火爆社会人 · 精英",
+      "sprite": "chen_jiahao",
+      "scene": "shiyan",
+      "isElite": true,
+      "maxHp": 64,
+      "rewardMoney": 900,
+      "rewardStudy": 6,
+      "introQuote": "绰号“大头”的陈佳豪脾气一点就炸，堵在走廊门口怒目而视！",
+      "danmaku": [
+        { "sender": "cc哥哥", "text": "卧槽是大头陈佳豪！快开体面护盾！" },
+        { "sender": "沈阳", "text": "看他蓄力的时候一定要叠盾别硬吃！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "大头怒吼震慑", "dmg": 12 },
+        { "type": "charge", "label": "社会人暴怒蓄力（下回合重击！）", "dmg": 0, "block": 10 },
+        { "type": "heavy", "label": "火爆铁头功", "dmg": 22 }
+      ]
+    },
+    "boss_zhongkao": {
+      "id": "boss_zhongkao",
+      "name": "中考放榜与志愿路口",
+      "title": "第一幕关底 Boss",
+      "sprite": "exam_boss",
+      "scene": "study",
+      "isBoss": true,
+      "maxHp": 82,
+      "rewardMoney": 1500,
+      "rewardStudy": 10,
+      "introQuote": "2018年中考放榜！分数线压顶，通往鼓山中学的大门正在缓缓开启！",
+      "danmaku": [
+        { "sender": "沈阳", "text": "第一幕关底 Boss 来了，稳扎稳打过中考！" },
+        { "sender": "盛俊辉", "text": "兄弟们挺你，冲过去！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "理综压轴题", "dmg": 12 },
+        { "type": "debuff_attack", "label": "志愿焦虑袭来", "dmg": 11, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "charge", "label": "分数线公示蓄力", "dmg": 0, "block": 14 },
+        { "type": "heavy", "label": "最终录取核验", "dmg": 21 }
+      ]
+    },
+    "gushan_clique": {
+      "id": "gushan_clique",
+      "name": "鼓山起哄小团体",
+      "title": "走廊冷嘲热讽二人组",
+      "sprite": "gushan_clique",
+      "scene": "gushan",
+      "maxHp": 54,
+      "rewardMoney": 650,
+      "rewardStudy": 5,
+      "introQuote": "课间走过走廊，班长那帮跟班故意提高音量哄笑！",
+      "danmaku": [
+        { "sender": "唐凯杰", "text": "别怕，这回平行时空重来，直接干他们！" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "分组没人要", "dmg": 11, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "attack", "label": "走廊阴阳哄笑", "dmg": 14 },
+        { "type": "block_attack", "label": "抱团排挤", "dmg": 10, "block": 10 }
+      ]
+    },
+    "leilei_heartbreak": {
+      "id": "leilei_heartbreak",
+      "name": "初恋幻影 · 蕾蕾",
+      "title": "转身牵手班长的心碎记忆",
+      "sprite": "leilei",
+      "scene": "gushan",
+      "maxHp": 56,
+      "rewardMoney": 600,
+      "rewardStudy": 6,
+      "introQuote": "刚确认关系没多久，蕾蕾转身就跟手握话语权的班长走在一起……",
+      "danmaku": [
+        { "sender": "孔老师", "text": "注意！这是高中初恋蕾蕾，不是石溪同乡张磊(磊磊)！" },
+        { "sender": "沈阳", "text": "别内耗，早点看清往前走！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "突然冷淡划清界限", "dmg": 13 },
+        { "type": "debuff_attack", "label": "当众牵手班长暴击", "dmg": 15, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "attack", "label": "回忆反复内耗", "dmg": 12 }
+      ]
+    },
+    "lv_wenjie_hs": {
+      "id": "lv_wenjie_hs",
+      "name": "吕文杰（单招觉醒版）",
+      "title": "金华职业技术大学准新生",
+      "sprite": "lv_wenjie",
+      "scene": "gushan",
+      "maxHp": 54,
+      "rewardMoney": 700,
+      "rewardStudy": 8,
+      "introQuote": "同样在鼓山中学，脚臭的吕文杰人间清醒，直接单招提前上岸“专科小清华”金华职业技术大学！",
+      "danmaku": [
+        { "sender": "阿鸡哥", "text": "吕文杰这波单招进金职大，比盲目八年民办清醒十倍" },
+        { "sender": "唐凯杰", "text": "连脚臭哥都提前上岸了，俊杰你咋还在画饼？" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "升级版臭脚毒气", "dmg": 11, "debuff": "stink", "debuffTurns": 2 },
+        { "type": "attack", "label": "金职大录取通知炫耀", "dmg": 15 },
+        { "type": "block_attack", "label": "提前放暑假护体", "dmg": 10, "block": 12 }
+      ]
+    },
+    "fake_junjie": {
+      "id": "fake_junjie",
+      "name": "真假石俊杰（分班乌龙）",
+      "title": "镜像差生石俊杰 & 乌龙中间人 · 精英",
+      "sprite": "fake_junjie",
+      "scene": "gushan",
+      "isElite": true,
+      "maxHp": 82,
+      "rewardMoney": 1300,
+      "rewardStudy": 8,
+      "qteId": "qte_fake_junjie",
+      "introQuote": "据你所说本来稳进重点班，爸爸托关系却被中间人误认成了“成绩差的石俊杰”塞进普通班！镜像体挡在重点班门口！",
+      "danmaku": [
+        { "sender": "唐凯杰", "text": "等等！既然你本来能进重点班，你爸为啥还要托关系？！" },
+        { "sender": "孔老师", "text": "鼓山中学头号悬案：真假美猴王之真假石俊杰！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "分班名单错换", "dmg": 14 },
+        { "type": "qte_strike", "label": "唐凯杰突袭质检（逻辑漏洞！）", "dmg": 18 },
+        { "type": "heavy", "label": "被塞进普通班重击", "dmg": 22 }
+      ]
+    },
+    "boss_monitor": {
+      "id": "boss_monitor",
+      "name": "鼓山班长（孤立之王）",
+      "title": "第二幕关底 Boss · 十年心魔起点",
+      "sprite": "boss_monitor",
+      "scene": "gushan",
+      "isBoss": true,
+      "maxHp": 102,
+      "rewardMoney": 2000,
+      "rewardStudy": 12,
+      "introQuote": "走进教室，四十多双眼睛突然同时安静。鼓山班长冷笑着收拢全班话语权——这一战，决定你能不能打破十年阴影！",
+      "danmaku": [
+        { "sender": "沈阳", "text": "就是他！所有退让恐惧的源头，用盾顶住重击干爆他！" },
+        { "sender": "盛俊辉", "text": "平行时空复仇之战，别怂！" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "四十双眼睛瞬间安静", "dmg": 14, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "attack", "label": "班委话语权碾压", "dmg": 16 },
+        { "type": "charge", "label": "煽动全班孤立蓄力", "dmg": 0, "block": 16 },
+        { "type": "heavy", "label": "孤立结界终极重压", "dmg": 26 }
+      ]
+    },
+    "dusty_chuhui": {
+      "id": "dusty_chuhui",
+      "name": "吃灰初会网课怪",
+      "title": "永远停在“第1讲 12%”",
+      "sprite": "exam_boss",
+      "scene": "study",
+      "maxHp": 64,
+      "rewardMoney": 800,
+      "rewardStudy": 10,
+      "introQuote": "从大专存到本科的《初级会计精讲》网盘发出了嘲笑——阿鸡哥大一就过了，你还在改文件夹名字！",
+      "danmaku": [
+        { "sender": "阿鸡哥", "text": "初会大一顺手就考了啊，咋拖了五年还没过？" },
+        { "sender": "沈阳", "text": "赶紧刷分录干掉拖延症！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "借贷分录糊脸", "dmg": 15 },
+        { "type": "block_attack", "label": "改名《必过终极版》拖延", "dmg": 12, "block": 12 },
+        { "type": "heavy", "label": "税率改版暴击", "dmg": 21 }
+      ]
+    },
+    "minban_tuition": {
+      "id": "minban_tuition",
+      "name": "民办学费抽水机",
+      "title": "大专+专升本五年账单",
+      "sprite": "tuition_monster",
+      "scene": "campus",
+      "maxHp": 68,
+      "rewardMoney": 1500,
+      "rewardStudy": 6,
+      "introQuote": "贫困奖学金没评上，升学宴大饼却先画了出去，民办账单准时上门收割！",
+      "danmaku": [
+        { "sender": "唐凯杰", "text": "说好的升学宴和贫困奖学金请客呢？记账本已打开！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "天价学费抽血", "dmg": 16 },
+        { "type": "debuff_attack", "label": "穷鬼自卑触发", "dmg": 14, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "heavy", "label": "账单连环轰炸", "dmg": 22 }
+      ]
+    },
+    "zhecai_awkward": {
+      "id": "zhecai_awkward",
+      "name": "虚报浙财修罗场",
+      "title": "张磊(磊磊) & 阿鸡哥的热心资料",
+      "sprite": "zhecai_duo",
+      "scene": "campus",
+      "maxHp": 72,
+      "rewardMoney": 1100,
+      "rewardStudy": 12,
+      "qteId": "qte_zhecai",
+      "introQuote": "一直跟石溪同乡张磊（磊磊）说自己考浙财，浙财本硕大神阿鸡哥还热心塞来一堆复习资料——可你其实压根没报浙财！",
+      "danmaku": [
+        { "sender": "张磊(磊磊)", "text": "俊杰，阿鸡哥给你整理的浙财真题看完了没？" },
+        { "sender": "阿鸡哥", "text": "大一过初会CPA过两门，顺便炒股，浙财复试有不懂问我" },
+        { "sender": "唐凯杰", "text": "笑死，根本没报浙财硬蹭资料！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "阿鸡哥CPA两门降维打击", "dmg": 16 },
+        { "type": "qte_strike", "label": "磊磊灵魂发问（考的啥专业？）", "dmg": 20 },
+        { "type": "block_attack", "label": "热心资料堆成山", "dmg": 14, "block": 14 }
+      ]
+    },
+    "dongll_laoer": {
+      "id": "dongll_laoer",
+      "name": "董 ll & 老二（三排修罗场）",
+      "title": "天津白月光与同居三年男友 · 精英",
+      "sprite": "dongll_laoer",
+      "scene": "ktv",
+      "isElite": true,
+      "maxHp": 94,
+      "rewardMoney": 1800,
+      "rewardStudy": 10,
+      "qteId": "qte_sansan",
+      "introQuote": "天津白月光董 ll 和大学同居三年的男友“老二”拉你组队三排！你一边自称“三三”，一边还要忍受对面疯狂秀恩爱！",
+      "danmaku": [
+        { "sender": "孔老师", "text": "人家同居三年叫老二，你搁这自称三三还陪着三排？！" },
+        { "sender": "cc哥哥", "text": "三排变电灯泡，伤害溢出了兄弟！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "“记得你生日和口味”温柔刀", "dmg": 16 },
+        { "type": "qte_strike", "label": "三排连麦秀恩爱暴击", "dmg": 22 },
+        { "type": "charge", "label": "赴天津之约买票冲动", "dmg": 0, "block": 14 },
+        { "type": "heavy", "label": "老二宣示主权", "dmg": 27 }
+      ]
+    },
+    "boss_tiaoji": {
+      "id": "boss_tiaoji",
+      "name": "绍兴落榜 & 调剂最后10分钟",
+      "title": "第三幕关底 Boss · 压哨补录战",
+      "sprite": "boss_tiaoji",
+      "scene": "study",
+      "isBoss": true,
+      "maxHp": 120,
+      "rewardMoney": 2600,
+      "rewardStudy": 14,
+      "introQuote": "一志愿绍兴文理落榜！调剂前几批全石沉大海，系统还有 10 分钟关闭——顶住窒息倒计时，抓住西京学院最后一根稻草！",
+      "danmaku": [
+        { "sender": "沈阳", "text": "顶住！挺过最后倒计时就能压哨上岸！" },
+        { "sender": "唐凯杰", "text": "虽然西京一年三万，但先活下来再说！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "一志愿落榜暴击", "dmg": 17 },
+        { "type": "debuff_attack", "label": "前几批调剂全拒", "dmg": 15, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "charge", "label": "系统关闭 60 秒倒计时", "dmg": 0, "block": 18 },
+        { "type": "heavy", "label": "最终压哨面试考官压迫", "dmg": 29 }
+      ]
+    },
+    "sunjing_senior": {
+      "id": "sunjing_senior",
+      "name": "审计班长 · 孙菁师姐",
+      "title": "王丽导师后援会派活总管",
+      "sprite": "sunjing",
+      "scene": "shimen",
+      "maxHp": 82,
+      "rewardMoney": 1100,
+      "rewardStudy": 8,
+      "qteId": "qte_ai_video",
+      "introQuote": "14:21 两条语音袭来：“子慧职规赛、万万来姨妈，这15分钟AI唐氏视频你去讲，顺便把这叠表手抄了加综测！”",
+      "danmaku": [
+        { "sender": "孔老师", "text": "师姐没手？跨班还能给你加综测？" },
+        { "sender": "唐凯杰", "text": "千万别条件反射扣 1 啊！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "14:21 语音点名代讲", "dmg": 18 },
+        { "type": "qte_strike", "label": "跨班手抄画饼（逻辑质检！）", "dmg": 22 },
+        { "type": "block_attack", "label": "师门靠山滤镜", "dmg": 15, "block": 14 }
+      ]
+    },
+    "doudou_mist": {
+      "id": "doudou_mist",
+      "name": "26岁暧昧大师 · 豆豆",
+      "title": "图书馆捂手与小团体冷落",
+      "sprite": "doudou",
+      "scene": "ktv",
+      "maxHp": 80,
+      "rewardMoney": 1000,
+      "rewardStudy": 8,
+      "introQuote": "豆豆笑着说“我喜欢暧昧期”，顺手翻到你 QQ 里只有沈阳、唐凯杰、盛俊辉的 Black Bean Star 分组……",
+      "danmaku": [
+        { "sender": "沈阳", "text": "董ll都不配跟咱们坐一桌，清醒点！" },
+        { "sender": "cc哥哥", "text": "积分暖手宝正在掉耐久！" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "“我喜欢暧昧期”迷雾", "dmg": 16, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "attack", "label": "背着你小团体吃火锅", "dmg": 20 },
+        { "type": "heavy", "label": "Black Bean Star 灵魂发问", "dmg": 24 }
+      ]
+    },
+    "pie_senior": {
+      "id": "pie_senior",
+      "name": "竞赛画饼学姐",
+      "title": "永远不到账的 1000 块",
+      "sprite": "sunjing",
+      "scene": "shimen",
+      "maxHp": 78,
+      "rewardMoney": 1400,
+      "rewardStudy": 9,
+      "introQuote": "“俊杰帮我赶篇竞赛论文，得奖分你 1000！”——大半年过去了连个微信红包的影子都没见着！",
+      "danmaku": [
+        { "sender": "唐凯杰", "text": "西京金融闭环：学姐发债，俊杰认购！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "通宵改数据压榨", "dmg": 17 },
+        { "type": "block_attack", "label": "1000元虚幻支票护盾", "dmg": 14, "block": 16 },
+        { "type": "attack", "label": "已读回个“辛苦啦”", "dmg": 20 }
+      ]
+    },
+    "scam_agent": {
+      "id": "scam_agent",
+      "name": "保过班推销学长",
+      "title": "1500元盗版PDF割韭菜王",
+      "sprite": "scam_agent",
+      "scene": "campus",
+      "maxHp": 76,
+      "rewardMoney": 1600,
+      "rewardStudy": 8,
+      "introQuote": "图书馆门口拦住你猛夸“一看就是有领导气质的硕士”，让你扫码交 1500 买内部押题班！",
+      "danmaku": [
+        { "sender": "孔老师", "text": "省6块配送费，转身被人叫两声帅哥割1500？" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "“硕士气质”甜言蜜语", "dmg": 16 },
+        { "type": "heavy", "label": "1500元强制扫码推销", "dmg": 23 },
+        { "type": "block_attack", "label": "假保过协议护身", "dmg": 14, "block": 14 }
+      ]
+    },
+    "zilong_duo": {
+      "id": "zilong_duo",
+      "name": "子龙（瘦如柴）& 烟友",
+      "title": "深夜00:15双标霸凌组合 · 精英",
+      "sprite": "zilong",
+      "scene": "dorm",
+      "isElite": true,
+      "maxHp": 112,
+      "rewardMoney": 2000,
+      "rewardStudy": 10,
+      "qteId": "qte_hit_zilong",
+      "introQuote": "9点嫌你打游戏吵，凌晨12点开大灯洗澡大声聊天，阳台二手烟倒灌——今天你是去零下三度空教室，还是当场立规矩？！",
+      "danmaku": [
+        { "sender": "孔老师", "text": "瘦得跟根柴一样，干他啊！" },
+        { "sender": "cc哥哥", "text": "经典台词预警：牲畜的血液怎么能沾染皇帝！" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "阳台二手烟倒灌", "dmg": 17, "debuff": "smoke", "debuffTurns": 3 },
+        { "type": "qte_strike", "label": "00:15开大灯洗澡聊天", "dmg": 23 },
+        { "type": "charge", "label": "温柔叫第四室友名字（蓄力孤立）", "dmg": 0, "block": 16 },
+        { "type": "heavy", "label": "逐出寝室→零下三度流放", "dmg": 29 }
+      ]
+    },
+    "ktv_drunk": {
+      "id": "ktv_drunk",
+      "name": "KTV 醉酒室友",
+      "title": "无道歉三连巴掌战神 · 精英",
+      "sprite": "ktv_drunk",
+      "scene": "ktv",
+      "isElite": true,
+      "maxHp": 108,
+      "rewardMoney": 1900,
+      "rewardStudy": 8,
+      "qteId": "qte_ktv_slap",
+      "introQuote": "你全程掐酒量用绅士手护人，反被醉酒室友连骂带打！打头、推头、甩脸三连蓄势待发！",
+      "danmaku": [
+        { "sender": "沈阳", "text": "这次千万别再忍着说什么保留体面了，给我反击！" },
+        { "sender": "唐凯杰", "text": "看准她蓄力三连巴掌的回合，叠满护盾或打断！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "第一掌：莫名打头", "dmg": 18 },
+        { "type": "charge", "label": "醉酒暴走蓄力（三连预警！）", "dmg": 0, "block": 14 },
+        { "type": "heavy", "label": "第二推头 + 第三甩脸连击", "dmg": 32 }
+      ]
+    },
+    "zilong_2": {
+      "id": "zilong_2",
+      "name": "盲盒室友 · 子龙 2.0",
+      "title": "两点开麦打瓦升级版 · 精英",
+      "sprite": "zilong",
+      "scene": "classroom",
+      "isElite": true,
+      "maxHp": 110,
+      "rewardMoney": 2100,
+      "rewardStudy": 10,
+      "introQuote": "换寝室没提前联系任何人，老师盲盒一塞——竟抽出了凌晨两点外放开麦打瓦的子龙 Pro Max！",
+      "danmaku": [
+        { "sender": "唐凯杰", "text": "不是说本来能跟师哥住吗？托的啥关系？" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "通宵外放音浪", "dmg": 18, "debuff": "smoke", "debuffTurns": 2 },
+        { "type": "attack", "label": "盲盒精神折磨", "dmg": 22 },
+        { "type": "heavy", "label": "零下三度寒风刺骨", "dmg": 28 }
+      ]
+    },
+    "boss_chuhui_tkj": {
+      "id": "boss_chuhui_tkj",
+      "name": "3万学费 × 初会考场 & 唐凯杰突袭",
+      "title": "第四幕关底 Boss · 西京生死考",
+      "sprite": "boss_tkj",
+      "scene": "study",
+      "isBoss": true,
+      "maxHp": 144,
+      "rewardMoney": 3500,
+      "rewardStudy": 18,
+      "qteId": "qte_cross_class",
+      "introQuote": "西京 3 万天价催缴单、初级会计终极考卷、以及头号逻辑质检员唐凯杰联手压阵！实力值(📘)越高，【实力降维】伤害越炸裂！",
+      "danmaku": [
+        { "sender": "唐凯杰", "text": "让我看看你这三年到底学没学会计，逻辑漏洞全部曝光！" },
+        { "sender": "阿鸡哥", "text": "初会实务分录别算错，借贷必相等！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "30,000元学费重压", "dmg": 20 },
+        { "type": "qte_strike", "label": "唐凯杰连环逻辑质检", "dmg": 26 },
+        { "type": "charge", "label": "经济法不定项压轴蓄力", "dmg": 0, "block": 20 },
+        { "type": "heavy", "label": "不及格挂科审判", "dmg": 33 }
+      ]
+    },
+    "thesis_jury": {
+      "id": "thesis_jury",
+      "name": "硕士盲审评委团",
+      "title": "财报数据与查重终极考核",
+      "sprite": "cfo_boss",
+      "scene": "interview",
+      "maxHp": 98,
+      "rewardMoney": 1800,
+      "rewardStudy": 12,
+      "introQuote": "论文盲审与开题答辩现场，三位教授盯着你的上市公司财务分析表连发追问！",
+      "danmaku": [
+        { "sender": "沈阳", "text": "用你攒的实力值直接专业反杀！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "现金流量表挑刺", "dmg": 21 },
+        { "type": "block_attack", "label": "延毕警告威慑", "dmg": 18, "block": 16 },
+        { "type": "heavy", "label": "知网查重红线重击", "dmg": 28 }
+      ]
+    },
+    "cfo_interviewer": {
+      "id": "cfo_interviewer",
+      "name": "秋招毒舌财务总监",
+      "title": "拿阿鸡哥简历当标杆的面试官",
+      "sprite": "cfo_boss",
+      "scene": "interview",
+      "maxHp": 106,
+      "rewardMoney": 2500,
+      "rewardStudy": 14,
+      "introQuote": "总监把你的八年民办简历和浙财本硕阿鸡哥的简历摆在一起：“凭什么录用你？”",
+      "danmaku": [
+        { "sender": "阿鸡哥", "text": "别慌，现场把税务筹划和三大报表讲透就能反杀！" },
+        { "sender": "张磊(磊磊)", "text": "石溪老乡加油，硬气点！" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "“八年民办出身”轻蔑打击", "dmg": 20, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "attack", "label": "合并报表压力面试", "dmg": 23 },
+        { "type": "heavy", "label": "“回去等通知”终极拒绝", "dmg": 31 }
+      ]
+    },
+    "xinxishi_debt": {
+      "id": "xinxishi_debt",
+      "name": "新石溪讨债天团",
+      "title": "唐凯杰 + 孔老师 + cc哥哥 · 精英",
+      "sprite": "boss_tkj",
+      "scene": "bbq",
+      "isElite": true,
+      "maxHp": 130,
+      "rewardMoney": 2200,
+      "rewardStudy": 10,
+      "qteId": "qte_treat_dinner",
+      "introQuote": "老家深夜烧烤摊，唐凯杰掏出记了十一年的大饼账本，孔老师和 cc哥哥齐刷刷亮出收款码！",
+      "danmaku": [
+        { "sender": "唐凯杰", "text": "专升本升学宴、贫困奖学金、考研上岸饭，今天必须结清！" },
+        { "sender": "cc哥哥", "text": "谁画饼谁买单！" }
+      ],
+      "intents": [
+        { "type": "attack", "label": "十一年大饼旧账齐发", "dmg": 22 },
+        { "type": "qte_strike", "label": "唐凯杰二维码灵魂拷问", "dmg": 26 },
+        { "type": "heavy", "label": "全群起哄强制买单", "dmg": 32 }
+      ]
+    },
+    "boss_inner_self": {
+      "id": "boss_inner_self",
+      "name": "心魔之王 · 过去的软柿子自己",
+      "title": "最终关底 Boss · 打破十一年退让魔咒",
+      "sprite": "inner_self",
+      "scene": "classroom",
+      "isBoss": true,
+      "isFinalBoss": true,
+      "maxHp": 178,
+      "rewardMoney": 5000,
+      "rewardStudy": 20,
+      "qteId": "qte_good_good",
+      "introQuote": "2029年6月毕业礼堂化作零下三度的空教室。那个总是秒回“1”、满口“好的好的”、缩在上铺不敢发声的影子挡在你面前——击败他，真正走出过去！",
+      "danmaku": [
+        { "sender": "沈阳", "text": "最终Boss来了！这十一年走过来，只有你自己能救自己！" },
+        { "sender": "盛俊辉", "text": "Black Bean Star 永远在你身后，干碎心魔！" },
+        { "sender": "唐凯杰", "text": "打赢这把，今晚烧烤哥几个陪你喝到天亮！" }
+      ],
+      "intents": [
+        { "type": "debuff_attack", "label": "条件反射秒回“1”", "dmg": 22, "debuff": "isolate", "debuffTurns": 2 },
+        { "type": "qte_strike", "label": "心魔低语：“先忍一忍吧”", "dmg": 28 },
+        { "type": "charge", "label": "零下三度自我流放蓄力", "dmg": 0, "block": 24 },
+        { "type": "heavy", "label": "十一年体面崩塌终极一击", "dmg": 38 }
+      ]
+    }
+  }
+}

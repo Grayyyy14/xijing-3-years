@@ -1,0 +1,224 @@
+{
+  "relics": [
+    {
+      "id": "relic_relay_spikes",
+      "name": "鼓山接力钉鞋",
+      "icon": "👟",
+      "rarity": "rare",
+      "price": 900,
+      "desc": "高中跑赢体育生的传奇战靴！每场战斗首回合额外获得 +1 点行动点（可出 3 张牌）"
+    },
+    {
+      "id": "relic_anc_headphones",
+      "name": "降噪耳机",
+      "icon": "🎧",
+      "rarity": "rare",
+      "price": 1200,
+      "desc": "彻底免疫寝室吵闹与【二手烟/脚臭】持续掉血，每回合额外 +3 护盾"
+    },
+    {
+      "id": "relic_thick_down",
+      "name": "加厚羽绒服",
+      "icon": "🧥",
+      "rarity": "common",
+      "price": 800,
+      "desc": "零下三度护体！每累计 1 夜空教室打卡，所有攻击额外 +2 伤害"
+    },
+    {
+      "id": "relic_paper_crown",
+      "name": "纸糊皇冠",
+      "icon": "👑",
+      "rarity": "common",
+      "price": 850,
+      "desc": "使用【体面护盾】时额外 +5 护盾，且每次 QTE 成功额外回 +6 尊严"
+    },
+    {
+      "id": "relic_dongao_book",
+      "name": "东奥初会真题册",
+      "icon": "📖",
+      "rarity": "rare",
+      "price": 1100,
+      "desc": "所有学习与休整获得的📘实力值额外 +4，且【实力降维】伤害 +25%"
+    },
+    {
+      "id": "relic_ajige_notes",
+      "name": "阿鸡哥CPA手写笔记",
+      "icon": "📒",
+      "rarity": "epic",
+      "price": 1600,
+      "desc": "浙财会计本硕真传！【实力降维】额外造成 +10 伤害并回复 3 尊严"
+    },
+    {
+      "id": "relic_wechat_collect",
+      "name": "微信群收款码",
+      "icon": "🧾",
+      "rarity": "common",
+      "price": 750,
+      "desc": "绝不免费垫资！每场战斗胜利额外获得 +25% 现金奖励"
+    },
+    {
+      "id": "relic_iron_pie",
+      "name": "祖传铁锅大饼",
+      "icon": "🫓",
+      "rarity": "rare",
+      "price": 950,
+      "desc": "邪道神装！身上每欠 1 张兄弟大饼，战斗每回合自动获得 +3 点护盾"
+    },
+    {
+      "id": "relic_cnki_voucher",
+      "name": "知网免费查重券",
+      "icon": "📄",
+      "rarity": "common",
+      "price": 700,
+      "desc": "两不相欠！所有攻击对师门/推销类敌人额外 +6 伤害"
+    },
+    {
+      "id": "relic_hand_warmer",
+      "name": "积分暖手宝",
+      "icon": "🔥",
+      "rarity": "common",
+      "price": 650,
+      "desc": "战斗开始时自动回复 6 点尊严，抵御寒风与情感内耗"
+    },
+    {
+      "id": "relic_black_bean",
+      "name": "Black Bean Star 徽章",
+      "icon": "⭐",
+      "rarity": "epic",
+      "price": 1500,
+      "desc": "沈阳、唐凯杰、盛俊辉的铁杆羁绊！免疫【孤立阴影】降攻，所有伤害 +4"
+    },
+    {
+      "id": "relic_erp_cert",
+      "name": "用友ERP实操证",
+      "icon": "🧮",
+      "rarity": "rare",
+      "price": 1150,
+      "desc": "实务底气拉满！进入战斗时自动获得 +8 初始护盾，且实力上限效果放大"
+    },
+    {
+      "id": "relic_counselor_phone",
+      "name": "辅导员快捷拨号",
+      "icon": "📱",
+      "rarity": "rare",
+      "price": 1000,
+      "desc": "用规则打败魔法！使用【硬刚立规矩】时额外 +6 伤害"
+    },
+    {
+      "id": "relic_sister_scarf",
+      "name": "姐姐织的暖围巾",
+      "icon": "🧣",
+      "rarity": "common",
+      "price": 800,
+      "desc": "每跨越一个新幕（换学年），额外恢复 18 点尊严并获得 ¥1,000 生活补助"
+    },
+    {
+      "id": "relic_stock_kline",
+      "name": "阿鸡哥炒股K线图",
+      "icon": "📈",
+      "rarity": "rare",
+      "price": 1250,
+      "desc": "每场战斗胜利有 50% 概率翻红暴赚 +¥1,200，50% 概率小亏 -¥200"
+    },
+    {
+      "id": "relic_lv_admission",
+      "name": "金职大单招简章",
+      "icon": "🎓",
+      "rarity": "common",
+      "price": 750,
+      "desc": "吕文杰的清醒哲学！商店所有道具与休整服务全部打 8 折"
+    }
+  ],
+  "talents": [
+    {
+      "id": "t_dignity_cap",
+      "branch": "精神胜利流",
+      "name": "厚脸皮底座",
+      "icon": "👑",
+      "maxLevel": 3,
+      "costs": [50, 100, 180],
+      "desc": "每级开局最大尊严上限 +10、初始尊严 +8"
+    },
+    {
+      "id": "t_qte_time",
+      "branch": "精神胜利流",
+      "name": "阿Q慢动作",
+      "icon": "⏱️",
+      "maxLevel": 2,
+      "costs": [60, 140],
+      "desc": "每级延长嘴硬找补 QTE 反应时间 +1.0 秒（最高 5.5 秒），答对额外 +5 暴击伤害"
+    },
+    {
+      "id": "t_revive_shield",
+      "branch": "精神胜利流",
+      "name": "成年人的体面（免死）",
+      "icon": "🛡️",
+      "maxLevel": 1,
+      "costs": [180],
+      "desc": "每局拥有 1 次免死保底：尊严首次归零时强制锁血 22 点并获得 20 护盾绝地翻盘！"
+    },
+    {
+      "id": "t_reject_one",
+      "branch": "听劝觉醒流",
+      "name": "主动大招：礼貌拒 1",
+      "icon": "🚫",
+      "maxLevel": 1,
+      "costs": [90],
+      "desc": "解锁战斗大招【礼貌拒 1】（每场战斗限 1 次，0 消耗）：立刻获得 22 护盾 + 净化所有 Debuff + 造成 18 伤害！"
+    },
+    {
+      "id": "t_study_boost",
+      "branch": "听劝觉醒流",
+      "name": "真听劝效率",
+      "icon": "📘",
+      "maxLevel": 3,
+      "costs": [55, 110, 190],
+      "desc": "每级开局初始📘实力 +6，且图书馆休整刷题效率额外 +30%"
+    },
+    {
+      "id": "t_power_strike",
+      "branch": "听劝觉醒流",
+      "name": "硬刚底气",
+      "icon": "⚡",
+      "maxLevel": 3,
+      "costs": [65, 130, 210],
+      "desc": "每级所有战斗招式基础伤害永久 +3"
+    },
+    {
+      "id": "t_start_money",
+      "branch": "民办理财流",
+      "name": "家里加厚积蓄",
+      "icon": "💰",
+      "maxLevel": 3,
+      "costs": [50, 100, 180],
+      "desc": "每级开局额外多带 ¥1,500，且每幕家里托举资金额外 +¥1,000"
+    },
+    {
+      "id": "t_scholarship",
+      "branch": "民办理财流",
+      "name": "奖学金直通车",
+      "icon": "🏅",
+      "maxLevel": 2,
+      "costs": [80, 160],
+      "desc": "每级降低每幕学费压力 15%（最高减免 30% 学费！）"
+    },
+    {
+      "id": "t_call_shenyang",
+      "branch": "兄弟羁绊流",
+      "name": "主动大招：呼叫沈阳支援",
+      "icon": "🧠",
+      "maxLevel": 1,
+      "costs": [110],
+      "desc": "解锁战斗大招【呼叫沈阳支援】（每场战斗限 1 次，0 消耗）：召唤沈阳弹幕轰炸，造成 28 伤害并回复 10 尊严！"
+    },
+    {
+      "id": "t_start_relic",
+      "branch": "兄弟羁绊流",
+      "name": "平行时空遗物传承",
+      "icon": "🎁",
+      "maxLevel": 1,
+      "costs": [150],
+      "desc": "每局开局自动随机携带 1 件来自上个平行时空的稀有遗物！"
+    }
+  ]
+}
