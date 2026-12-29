@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>西京三年：零下三度的皇帝</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="viewport-wrap">
+    <div class="phone-shell" id="phoneShell">
+      <!-- Toast Notifications -->
+      <div class="toast-stack" id="toastStack"></div>
+
+      <!-- WeChat Top Nav Bar -->
+      <header class="wx-topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn" id="btnRestart" title="重开一局">↻</button>
+          <button type="button" class="icon-btn dex-btn" id="btnDex" title="结局图鉴与成就">🏆 <span id="dexCount">0/12</span></button>
+        </div>
+        <div class="topbar-center">
+          <div class="topbar-title">西京三年</div>
+          <div class="topbar-sub">
+            <span class="month-pill" id="monthDate">2026年9月</span>
+            <span id="monthProgress">第 1/36 月</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="icon-btn" id="btnSound" title="开关音效">🔊</button>
+          <button type="button" class="icon-btn" id="btnTheme" title="切换暗亮模式">🌙</button>
+        </div>
+      </header>
+
+      <!-- Four Core Stats & Hidden Badges -->
+      <section class="stats-panel">
+        <div class="stats-grid">
+          <div class="stat-item" data-stat="money">
+            <span class="preview-dot"></span>
+            <div class="stat-head">
+              <span class="stat-label">💰余额</span>
+              <span class="stat-value" id="valMoney">¥32,000</span>
+            </div>
+            <div class="stat-track">
+              <div class="stat-fill money" id="barMoney" style="width: 90%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item" data-stat="dignity">
+            <span class="preview-dot"></span>
+            <div class="stat-head">
+              <span class="stat-label">👑尊严</span>
+              <span class="stat-value" id="valDignity">50</span>
+            </div>
+            <div class="stat-track">
+              <div class="stat-fill dignity" id="barDignity" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item" data-stat="social">
+            <span class="preview-dot"></span>
+            <div class="stat-head">
+              <span class="stat-label">🤝社交</span>
+              <span class="stat-value" id="valSocial">50</span>
+            </div>
+            <div class="stat-track">
+              <div class="stat-fill social" id="barSocial" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item" data-stat="study">
+            <span class="preview-dot"></span>
+            <div class="stat-head">
+              <span class="stat-label">📘初会</span>
+              <span class="stat-value" id="valStudy">10</span>
+            </div>
+            <div class="stat-track">
+              <div class="stat-fill study" id="barStudy" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="badges-row">
+          <span class="badge-chip" id="badgePie" title="欠兄弟请客大饼数（达8张触发隐藏结局，清零方可冲真结局）">🫓 欠大饼: 2</span>
+          <span class="badge-chip" id="badgeFrost" title="被子龙逼去零下三度空教室的夜数（5夜解锁战神成就，7夜物理飞升）">🥶 空教室: 0夜</span>
+          <span class="badge-chip" id="badgeCert" title="初级会计合格证 / 综测奖学金进度">📜 综测: 0</span>
+        </div>
+      </section>
+
+      <!-- Main Card Arena -->
+      <main class="arena">
+        <div class="card-stage" id="cardStage">
+          <div class="card-ghost"></div>
+          <!-- Event card dynamically injected here -->
+        </div>
+
+        <div class="choice-buttons">
+          <button type="button" class="choice-btn left" id="btnChoiceLeft">
+            <div class="choice-btn-head">
+              <span>← 左滑 / 经典俊杰</span>
+            </div>
+            <div class="choice-btn-desc" id="descChoiceLeft">加载中...</div>
+          </button>
+
+          <button type="button" class="choice-btn right" id="btnChoiceRight">
+            <div class="choice-btn-head">
+              <span>觉醒硬刚 / 右滑 →</span>
+            </div>
+            <div class="choice-btn-desc" id="descChoiceRight">加载中...</div>
+          </button>
+        </div>
+      </main>
+
+      <!-- Bottom Live WeChat Group Feed -->
+      <section class="group-feed">
+        <div class="group-feed-bar" id="groupFeedBar" title="点击展开完整群聊记录">
+          <div class="group-feed-title">
+            <span class="online-dot"></span>
+            <span>新石溪 (11)</span>
+          </div>
+          <div class="group-feed-right">
+            <span id="groupStatus">在线 6 人</span>
+            <span>· 记录(<span id="msgCount">0</span>) ▴</span>
+          </div>
+        </div>
+        <div class="group-feed-list" id="groupMiniList"></div>
+      </section>
+
+      <!-- Start Splash Overlay -->
+      <div class="overlay" id="splashOverlay">
+        <div class="splash-card">
+          <span class="splash-badge">王权式生存模拟 · 新石溪官方出品</span>
+          <h1 class="splash-title">《西京三年：零下三度的皇帝》</h1>
+          <div class="splash-quote">
+            “现实里一步步退让，退到零下几度的空教室里自我流放；精神上却能在原地登基，给每一次退场披上一件体面的龙袍。”
+          </div>
+          <div class="splash-rules">
+            <div>📅 <b>目标</b>：扮演压哨调剂进西京学院会计专硕的石俊杰，熬过 <b>36 个月</b>（2026.9 – 2029.6）。</div>
+            <div>💰 <b>硬骨头</b>：每年 9 月强制扣缴 <b>¥30,000</b> 学费（综测/实力达标可搏 ¥10,000 奖学金减免），每年 5 月初会考试（📘≥80过线），每年 1 月兄弟催请客！</div>
+            <div>⚖️ <b>平衡法则</b>：余额归零破产；尊严/社交归零或爆满 100 均会触发爆笑结局；悬停或拖动卡牌时，顶部绿点会提示受影响的数值。</div>
+            <div>⚡ <b>灵魂机制</b>：选憋屈/逻辑漏洞项时，随时触发 <b>...</b> 的 3 秒限时嘴硬找补 QTE！</div>
+          </div>
+          <button type="button" class="primary-btn" id="btnStartGame">压哨入学，开始西京三年！</button>
+          <button type="button" class="secondary-btn" id="btnSplashDex">查看结局图鉴（12个结局可收集）</button>
+        </div>
+      </div>
+
+      <!-- 3s QTE Modal Overlay -->
+      <div class="overlay hidden" id="qteOverlay"></div>
+
+      <!-- Ending Report Poster Overlay -->
+      <div class="overlay hidden" id="endingOverlay"></div>
+
+      <!-- Ending Dex Modal Overlay -->
+      <div class="overlay hidden" id="dexOverlay"></div>
+
+      <!-- Full Group Chat Drawer Overlay -->
+      <div class="overlay hidden" id="chatDrawerOverlay">
+        <div class="sheet-card">
+          <div class="sheet-header">
+            <span>新石溪 (11) · 完整实时吐槽记录</span>
+            <button type="button" class="icon-btn" id="btnCloseDrawer">✕</button>
+          </div>
+          <div class="sheet-body" id="groupDrawerList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Classic order for zero-build file:// & HTTP compatibility) -->
+  <script src="src/data/bundle-data.js"></script>
+  <script src="src/engine/state.js"></script>
+  <script src="src/engine/poster.js"></script>
+  <script src="src/ui/sound.js"></script>
+  <script src="src/ui/cardSwipe.js"></script>
+  <script src="src/ui/groupFeed.js"></script>
+  <script src="src/ui/qteModal.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>

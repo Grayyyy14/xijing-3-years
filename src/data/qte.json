@@ -1,0 +1,432 @@
+[
+  {
+    "id": "qte_ai_video",
+    "triggerTags": ["ai_video", "shimen"],
+    "asker": "...",
+    "askerAvatar": "🧐",
+    "question": "你跟她们又不是一组的，干嘛替人家上台讲那个 AI 唐氏视频？",
+    "context": "新石溪群聊 · 逻辑质检警报",
+    "options": [
+      {
+        "text": "那我们要的是知网查重，要钱的！",
+        "correct": true,
+        "junjieReply": ["之前欠人家人情了", "那我们要的是知网查重，要钱的！", "那我不傻呀，我去凑什么热闹"],
+        "groupReaction": [
+          { "sender": "pursue", "text": "查重花30块换台上社死15分钟，血赚" },
+          { "sender": "Gray", "text": "算了算了，jj这波讲义气、性情了" }
+        ]
+      },
+      {
+        "text": "因为我不敢拒绝师姐，怕被孤立",
+        "correct": false,
+        "junjieReply": ["额...主要是怕师姐不高兴吧"],
+        "groupReaction": [
+          { "sender": "...", "text": "这不直接实锤软柿子了？" },
+          { "sender": "唐老板", "text": "大专本科硕士，八年民办练就顶级老实人" }
+        ]
+      },
+      {
+        "text": "为了锻炼我的公开演讲能力",
+        "correct": false,
+        "junjieReply": ["我就当上台练练口才了"],
+        "groupReaction": [
+          { "sender": "...", "text": "那你刚才喊急救急救让兄弟写逐字稿干嘛？" },
+          { "sender": "cc", "text": "嘴硬失败，直接处刑" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_cross_class",
+    "triggerTags": ["handwrite", "shimen"],
+    "asker": "...",
+    "askerAvatar": "🧐",
+    "question": "审计师姐比你大一届还不同班，固定名额咋给你加综测分？",
+    "context": "新石溪群聊 · 逻辑质检警报",
+    "options": [
+      {
+        "text": "那是院系负责人给的活，每次做完要签字的！",
+        "correct": true,
+        "junjieReply": ["是啊", "但她做的是院系负责人给的活", "每次做完要签字的，普通人根本拿不到"],
+        "groupReaction": [
+          { "sender": "...", "text": "院系负责人亲自下凡派手抄活，排面" },
+          { "sender": "pursue", "text": "行，等你1万奖学金到手记得请吃饭" }
+        ]
+      },
+      {
+        "text": "其实我也不确定能不能加分",
+        "correct": false,
+        "junjieReply": ["好像...确实有点悬"],
+        "groupReaction": [
+          { "sender": "pursue", "text": "师姐没手？合着纯白干啊" },
+          { "sender": "唐老板", "text": "手抄打印机实锤" }
+        ]
+      },
+      {
+        "text": "因为我是我们班班委",
+        "correct": false,
+        "junjieReply": ["我在班里还是有点话语权的"],
+        "groupReaction": [
+          { "sender": "...", "text": "昨天不是刚自称班级流浪者吗？" },
+          { "sender": "Gray", "text": "装逼翻车了兄弟" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_dorm_connection",
+    "triggerTags": ["dorm", "swap"],
+    "asker": "...",
+    "askerAvatar": "🧐",
+    "question": "你说本来能跟师哥住，被别人托关系捷足先登了——托的啥关系？",
+    "context": "新石溪群聊 · 逻辑质检警报",
+    "options": [
+      {
+        "text": "我怎么知道嘞，当我神仙什么都知道",
+        "correct": true,
+        "junjieReply": ["我怎么知道嘞", "当我神仙什么都知道", "反正下学期让老师安排下"],
+        "groupReaction": [
+          { "sender": "cc", "text": "经典光速闭麦三连触发！" },
+          { "sender": "...", "text": "行，你神仙，你赢了" }
+        ]
+      },
+      {
+        "text": "托的是后勤宿管大爷的关系",
+        "correct": false,
+        "junjieReply": ["应该跟宿管阿姨挺熟的吧"],
+        "groupReaction": [
+          { "sender": "...", "text": "现编的挺流畅啊，宿管还管硕士分寝？" },
+          { "sender": "pursue", "text": "别圆了越圆越漏" }
+        ]
+      },
+      {
+        "text": "其实我根本没问师哥还有没有空床",
+        "correct": false,
+        "junjieReply": ["主要是我不好意思开口问师哥..."],
+        "groupReaction": [
+          { "sender": "Gray", "text": "合着你连嘴都没张啊，真服了" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_zilong_advisor",
+    "triggerTags": ["zilong", "dorm"],
+    "asker": "...",
+    "askerAvatar": "🧐",
+    "question": "你说子龙导师是校外的、没师哥师姐，他导师今年才进来的吗？",
+    "context": "新石溪群聊 · 逻辑质检警报",
+    "options": [
+      {
+        "text": "不知道，关我屁事，他没有导师也不关我事",
+        "correct": true,
+        "junjieReply": ["不知道", "关我屁事", "他没有导师也不关我事"],
+        "groupReaction": [
+          { "sender": "唐老板", "text": "急了急了急了哈哈哈哈" },
+          { "sender": "...", "text": "问两句就光速拔网线，真无敌了" }
+        ]
+      },
+      {
+        "text": "对，我查过学校官网公示名单",
+        "correct": false,
+        "junjieReply": ["我昨晚特意去官网查的"],
+        "groupReaction": [
+          { "sender": "...", "text": "官网有西京校外导师名录？链接发我看看" },
+          { "sender": "cc", "text": "吹牛不打草稿被抓现行" }
+        ]
+      },
+      {
+        "text": "其实我是瞎猜的，给自己找点底气",
+        "correct": false,
+        "junjieReply": ["行吧，我其实也不知道他导师啥情况"],
+        "groupReaction": [
+          { "sender": "pursue", "text": "自己给自己画后台可还行" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_hit_zilong",
+    "triggerTags": ["zilong", "classroom"],
+    "asker": "pursue",
+    "askerAvatar": "🔥",
+    "question": "子龙瘦得跟根柴一样，半夜开灯吵你睡觉，你干嘛不直接干他？",
+    "context": "抖音群 · 凌晨00:20拷问",
+    "options": [
+      {
+        "text": "牲畜的血液怎么能沾染皇帝，当🐶都不配",
+        "correct": true,
+        "junjieReply": ["那不是", "牲畜的血液怎么能沾染皇帝", "如果骂牲畜会听，那就没有畜牧业了"],
+        "groupReaction": [
+          { "sender": "cc", "text": "卧槽！原地登基！零下三度的皇帝！" },
+          { "sender": "唐老板", "text": "阿Q看了连夜给你磕三个响头" }
+        ]
+      },
+      {
+        "text": "主要是我怕打不过，他万一练过呢",
+        "correct": false,
+        "junjieReply": ["瘦归瘦，万一是个练家子呢"],
+        "groupReaction": [
+          { "sender": "pursue", "text": "一根柴还能练出降龙十八掌啊？" },
+          { "sender": "Gray", "text": "嘴上都不敢硬一下吗兄弟" }
+        ]
+      },
+      {
+        "text": "因为我觉得零下三度的教室更有学习氛围",
+        "correct": false,
+        "junjieReply": ["空教室挺安静的，适合打游戏"],
+        "groupReaction": [
+          { "sender": "...", "text": "打游戏需要穿羽绒服拉到下巴？" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_walk_home",
+    "triggerTags": ["romance", "shimen"],
+    "asker": "...",
+    "askerAvatar": "🧐",
+    "question": "你俩不都住同一个学校吗，什么叫“刚才在送同门回学校”？",
+    "context": "新石溪群聊 · 逻辑质检警报",
+    "options": [
+      {
+        "text": "扯淡呢，女孩子晚上不安全，顺路送楼下不行啊",
+        "correct": true,
+        "junjieReply": ["扯淡呢", "人家女孩子晚上回去不安全", "我顺路把她送到楼下不行啊，纯同门帮忙"],
+        "groupReaction": [
+          { "sender": "唐老板", "text": "同校顺路=专程护送，主角滤镜拉满" },
+          { "sender": "cc", "text": "下一个豆豆正在加载中..." }
+        ]
+      },
+      {
+        "text": "不好意思我用词不当，就是顺路走",
+        "correct": false,
+        "junjieReply": ["好吧其实就是一块走回校门"],
+        "groupReaction": [
+          { "sender": "pursue", "text": "老实交代了，没意思" },
+          { "sender": "...", "text": "滤镜碎了一地" }
+        ]
+      },
+      {
+        "text": "她马上就是我女朋友了",
+        "correct": false,
+        "junjieReply": ["差不多快确定关系了吧"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "上次豆豆你也这么觉得，醒醒吧兄弟" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_treat_dinner",
+    "triggerTags": ["brothers", "pie"],
+    "asker": "唐老板",
+    "askerAvatar": "💰",
+    "question": "专升本升学宴、贫困奖学金、考研上岸饭全没影，你到底啥时候请？",
+    "context": "新石溪群聊 · 旧账清算",
+    "options": [
+      {
+        "text": "等1万奖学金和学姐那1000到账，绝对请顿大的！",
+        "correct": true,
+        "junjieReply": ["太贵了最近穷鬼一个", "等我奖学金发下来", "放假回去绝对请顿大的，这次一定不鸽"],
+        "groupReaction": [
+          { "sender": "唐老板", "text": "好家伙，用师姐的饼给兄弟画新饼，闭环了" },
+          { "sender": "cc", "text": "大饼数量 +1，已载入新石溪史册" }
+        ]
+      },
+      {
+        "text": "我确实没钱，以后再也不提请客了",
+        "correct": false,
+        "junjieReply": ["算了别指望我了，我真掏不出"],
+        "groupReaction": [
+          { "sender": "pursue", "text": "哎哟，皇帝今天咋不硬气了？" }
+        ]
+      },
+      {
+        "text": "明天我就给你们每人转200",
+        "correct": false,
+        "junjieReply": ["行吧明天就转钱"],
+        "groupReaction": [
+          { "sender": "...", "text": "截图立证！明天不转直播吃键盘" },
+          { "sender": "Gray", "text": "你学费够不够交啊瞎吹牛" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_ktv_slap",
+    "triggerTags": ["doudou", "romance"],
+    "asker": "Gray",
+    "askerAvatar": "🧠",
+    "question": "你在 KTV 护着人反而被她醉酒室友连打三次，你真的一句没还嘴？",
+    "context": "深夜私聊 · 兄弟复盘",
+    "options": [
+      {
+        "text": "保留点成年人的体面吧，说白了我还是太老实了",
+        "correct": true,
+        "junjieReply": ["保留点成年人的体面吧", "我说白了，我还是太老实了", "要占便宜真的随便占"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "体面是互相给的，你这叫单方面挨打" },
+          { "sender": "pursue", "text": "真·绅士手换三连巴掌" }
+        ]
+      },
+      {
+        "text": "我当时吓懵了，不敢吱声",
+        "correct": false,
+        "junjieReply": ["当时人多我确实怂了"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "以后离这种局远点吧，太糟心了" }
+        ]
+      },
+      {
+        "text": "我怕还手之后豆豆不理我",
+        "correct": false,
+        "junjieReply": ["怕闹僵了豆豆讨厌我"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "人家第二天背着你聚餐，也没理你啊" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_chuhui_delay",
+    "triggerTags": ["study", "brothers"],
+    "asker": "Gray",
+    "askerAvatar": "🧠",
+    "question": "专科会计、现在又读会计专硕，初级会计全选择题你咋拖到现在还没过？",
+    "context": "新石溪群聊 · 灵魂发问",
+    "options": [
+      {
+        "text": "那玩意不难，我最近杂活太多，闭关两月稳过！",
+        "correct": true,
+        "junjieReply": ["好的好的我知道了", "那玩意儿全是选择题不难", "等我把师姐这波活忙完，闭关两个月稳过"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "这话你从大专二年级说到研一，听出茧子了" },
+          { "sender": "...", "text": "好的好的=左耳进右耳出" }
+        ]
+      },
+      {
+        "text": "确实是我太菜了，看不进去书",
+        "correct": false,
+        "junjieReply": ["我就不是读书的料"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "别摆烂啊，一年3万学费不是大风刮来的" }
+        ]
+      },
+      {
+        "text": "初会含金量太低，我直接考 CPA",
+        "correct": false,
+        "junjieReply": ["初会没啥用，我准备直接冲注会"],
+        "groupReaction": [
+          { "sender": "...", "text": "先爬出空教室再谈注会好吗" },
+          { "sender": "cc", "text": "画饼画到自己头上了" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_competition_1000",
+    "triggerTags": ["money", "shimen"],
+    "asker": "pursue",
+    "askerAvatar": "🔥",
+    "question": "之前帮学姐写竞赛论文说好得奖分你 1000 块，大半年了钱到手没？",
+    "context": "新石溪群聊 · 查账时间",
+    "options": [
+      {
+        "text": "学校财务报销流程慢，而且主要是攒师门人脉！",
+        "correct": true,
+        "junjieReply": ["学校发奖金流程本来就慢", "那我不傻呀，攒个比赛经历和师门人脉不比钱香？"],
+        "groupReaction": [
+          { "sender": "pursue", "text": "翻译一下：一分没到账，大饼还在炉子里" },
+          { "sender": "唐老板", "text": "西京金融生态：师姐发债，俊杰认购" }
+        ]
+      },
+      {
+        "text": "没拿到，我也不敢发微信催她",
+        "correct": false,
+        "junjieReply": ["她一直没提，我不好意思要"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "自己干的活都不敢要钱，这三年咋熬" }
+        ]
+      },
+      {
+        "text": "早到手了，我买初会资料花完了",
+        "correct": false,
+        "junjieReply": ["早就给了，我拿去买书了"],
+        "groupReaction": [
+          { "sender": "...", "text": "上个月你还在群里借6块钱外卖券呢" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_group_meeting",
+    "triggerTags": ["dorm", "zilong"],
+    "asker": "...",
+    "askerAvatar": "🧐",
+    "question": "子龙拉你去隔壁开小会骂第四个室友，你当时不是也坐那附和了吗？",
+    "context": "新石溪群聊 · 逻辑质检警报",
+    "options": [
+      {
+        "text": "我就是看看听听，问我了附和两句，话是讲给人听的",
+        "correct": true,
+        "junjieReply": ["我就看、听听", "问我了我就附和几句", "他们能搞小团体，我是真不信喷了不算爆"],
+        "groupReaction": [
+          { "sender": "...", "text": "现在轮到子龙温柔叫第四个人名字了，轮回啊" },
+          { "sender": "Gray", "text": "沉默的大多数，下一个就是自己" }
+        ]
+      },
+      {
+        "text": "对，是我墙头草活该",
+        "correct": false,
+        "junjieReply": ["确实，我当时太怂没站出来"],
+        "groupReaction": [
+          { "sender": "cc", "text": "破防速度有点快啊今天" }
+        ]
+      },
+      {
+        "text": "我是去当卧底收集证据的",
+        "correct": false,
+        "junjieReply": ["我那是深入敌后卧底"],
+        "groupReaction": [
+          { "sender": "pursue", "text": "卧底卧到零下三度空教室去了？" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qte_good_good",
+    "triggerTags": ["brothers", "advice"],
+    "asker": "Gray",
+    "askerAvatar": "🧠",
+    "question": "从高考志愿、专升本到考研择校，我每次给你分析半天，你到底听进去没？",
+    "context": "新石溪群聊 · 经典复盘",
+    "options": [
+      {
+        "text": "好的好的，这次绝对听你的，回头细聊！",
+        "correct": true,
+        "junjieReply": ["好的好的", "这次肯定听劝，我都记心里了", "先不说了师姐发消息了"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "完了，只要听见‘好的好的’，我就知道你要反着干" },
+          { "sender": "cc", "text": "经典敷衍反射，DNA动了" }
+        ]
+      },
+      {
+        "text": "你的建议根本不适合我",
+        "correct": false,
+        "junjieReply": ["说白了你不懂我们会计专硕行情"],
+        "groupReaction": [
+          { "sender": "...", "text": "懂行情的会花9万读去年刚开的民办专硕？" }
+        ]
+      },
+      {
+        "text": "我每次都忘了你说的啥",
+        "correct": false,
+        "junjieReply": ["哈哈当时太忙没记住"],
+        "groupReaction": [
+          { "sender": "Gray", "text": "合着我打几千字全喂空气了" }
+        ]
+      }
+    ]
+  }
+]
