@@ -100,7 +100,12 @@
       groupMiniList: document.getElementById('groupMiniList'),
       groupDrawerList: document.getElementById('groupDrawerList'),
       msgCount: document.getElementById('msgCount'),
-      groupStatus: document.getElementById('groupStatus')
+      groupStatus: document.getElementById('groupStatus'),
+      pixelStageBar: document.getElementById('pixelStageBar'),
+      pixelDioramaCanvas: document.getElementById('pixelDioramaCanvas'),
+      pixelActionBadge: document.getElementById('pixelActionBadge'),
+      pixelSpeechLine: document.getElementById('pixelSpeechLine'),
+      splashPixelCanvas: document.getElementById('splashPixelCanvas')
     };
 
     const feed = new XIJING.GroupFeed(
@@ -110,6 +115,82 @@
       els.groupStatus
     );
     const qteModal = new XIJING.QteModal(els.qteOverlay);
+
+    const pixelStage = new XIJING.PixelStage(els.pixelDioramaCanvas, { mode: 'diorama' });
+    const splashStage = new XIJING.PixelStage(els.splashPixelCanvas, { mode: 'hero' });
+    const interactiveActions = ['emperor', 'type_one', 'defend', 'freeze', 'pie', 'study', 'pay', 'sweat'];
+    let easterIdx = 0;
+    let currentBaseAction = 'idle';
+    let reactionUntil = 0;
+    let reactionRevertTimer = null;
+
+    function updatePixelCaption(action, customLine) {
+      const meta = (XIJING.JUNJIE_ACTIONS && XIJING.JUNJIE_ACTIONS[action]) || {
+        label: '待机中',
+        lines: ['西京学院日常营业中…']
+      };
+      els.pixelActionBadge.textContent = meta.label;
+      els.pixelActionBadge.className = 'pixel-action-badge';
+      if (action === 'sweat' || action === 'freeze') {
+        els.pixelActionBadge.classList.add('mood-warn');
+      } else if (action === 'emperor' || action === 'pie' || action === 'pay') {
+        els.pixelActionBadge.classList.add('mood-gold');
+      }
+      els.pixelSpeechLine.textContent =
+        customLine || meta.lines[Math.floor(Math.random() * meta.lines.length)];
+    }
+
+    function determineSceneForEvent(ev) {
+      if (!ev) return 'campus';
+      const tags = ev.tags || [];
+      if (tags.includes('classroom')) return 'classroom';
+      if (ev.chatType === 'dorm' || ev.category === '寝室') return 'dorm';
+      if (tags.includes('doudou') || tags.includes('romance')) return 'ktv';
+      if (ev.category === '学业' || tags.includes('exam')) return 'study';
+      return 'campus';
+    }
+
+    function determineBaseAction(ev, s) {
+      if (s && s.dignity >= 80) return 'emperor';
+      if (ev && ev.tags && ev.tags.includes('classroom')) return 'freeze';
+      if (ev && ev.category === '学业') return 'study';
+      return 'idle';
+    }
+
+    function determineChoiceAction(ev, side, deltas) {
+      if (!ev || !ev[side]) return 'idle';
+      const opt = ev[side];
+      const fx = deltas || opt.effects || {};
+      if (opt.special === 'clear_pie' || (fx.money || 0) >= 1200) return 'pay';
+      if ((fx.frost || 0) > 0) return 'freeze';
+      if ((fx.pie || 0) > 0) return 'pie';
+      if ((fx.study || 0) >= 10) return 'study';
+      if (side === 'left' && (ev.category === '师门' || (opt.label && opt.label.indexOf('1') !== -1))) {
+        return 'type_one';
+      }
+      if (side === 'right' && (fx.dignity || 0) >= 10) return 'defend';
+      if ((fx.dignity || 0) <= -8) return 'sweat';
+      return side === 'left' ? 'type_one' : 'defend';
+    }
+
+    function setPixelReaction(action, holdMs, customLine) {
+      if (reactionRevertTimer) {
+        clearTimeout(reactionRevertTimer);
+        reactionRevertTimer = null;
+      }
+      pixelStage.setAction(action, 0);
+      updatePixelCaption(action, customLine);
+      if (holdMs && holdMs > 0) {
+        reactionUntil = Date.now() + holdMs;
+        reactionRevertTimer = setTimeout(() => {
+          reactionUntil = 0;
+          pixelStage.setAction(currentBaseAction, 0);
+          updatePixelCaption(currentBaseAction);
+        }, holdMs);
+      } else {
+        reactionUntil = 0;
+      }
+    }
 
     let currentSwipeCtrl = null;
     let inputLocked = false;
@@ -128,12 +209,24 @@
       document.querySelectorAll('.stat-item').forEach((item) => {
         item.classList.remove('preview-active');
       });
-      if (!side) return;
+      if (!side) {
+        if (Date.now() >= reactionUntil) {
+          pixelStage.setAction(currentBaseAction, 0);
+          updatePixelCaption(currentBaseAction);
+        }
+        return;
+      }
       const stats = engine.getPreviewStats(side);
       stats.forEach((key) => {
         const el = document.querySelector(`.stat-item[data-stat="${key}"]`);
         if (el) el.classList.add('preview-active');
       });
+      const ev = engine.state.currentEvent;
+      if (ev && ev[side]) {
+        const previewAct = determineChoiceAction(ev, side);
+        pixelStage.setAction(previewAct, 0);
+        updatePixelCaption(previewAct, `准备：${ev[side].label}…`);
+      }
     }
 
     function renderStats(deltas) {
@@ -191,6 +284,13 @@
       const ev = engine.state.currentEvent;
       if (!ev) return;
 
+      pixelStage.setScene(determineSceneForEvent(ev));
+      currentBaseAction = determineBaseAction(ev, engine.state);
+      if (Date.now() >= reactionUntil) {
+        pixelStage.setAction(currentBaseAction, 0);
+        updatePixelCaption(currentBaseAction);
+      }
+
       const card = document.createElement('div');
       card.className = 'event-card';
       const isFixed = typeof ev.fixedMonth === 'number';
@@ -247,6 +347,10 @@
 
       renderStats(res.deltas);
 
+      // Play reactive Pixel Junjie animation for the chosen action!
+      const chosenAction = determineChoiceAction(res.event, side, res.deltas);
+      setPixelReaction(chosenAction, 1800, res.option.junjieSay || null);
+
       // Show achievement toasts
       (res.newlyUnlockedAchievements || []).forEach((ach) => {
         XIJING.Sound.achievement();
@@ -274,9 +378,15 @@
       // Branch 2: Trigger 3-second QTE
       if (res.qte) {
         setTimeout(() => {
+          setPixelReaction('sweat', 0, '逻辑质检警报！汗流浃背了…');
           qteModal.open(res.qte, (chosenOpt) => {
             const qteRes = engine.resolveQte(res.qte, chosenOpt);
             renderStats(qteRes.deltas);
+            if (qteRes.success) {
+              setPixelReaction('emperor', 2200, '嘴硬成功！朕的体面保住了！');
+            } else {
+              setPixelReaction('sweat', 1800, '被群友拆穿了…光速闭麦');
+            }
             (qteRes.newlyUnlockedAchievements || []).forEach((ach) => {
               XIJING.Sound.achievement();
               showToast(ach.icon, `解锁成就【${ach.title}】：${ach.desc}`);
@@ -330,9 +440,9 @@
             <span class="tier-pill ${tierClass}">${ending.badge}</span>
           </div>
           <div class="ending-hero">
-            <div class="ending-emoji">${ending.emoji}</div>
+            <canvas id="endingPixelCanvas" class="pixel-canvas" style="width:66px;height:60px;border-radius:12px;border:1.5px solid var(--wx-border);flex-shrink:0"></canvas>
             <div>
-              <div class="ending-title">《${ending.title}》</div>
+              <div class="ending-title">${ending.emoji} 《${ending.title}》</div>
               <div class="ending-sub">存活 ${s.month} / 36 个月 · 止步 ${XIJING.formatMonth(s.month)}</div>
             </div>
           </div>
@@ -376,6 +486,26 @@
       `;
 
       els.endingOverlay.classList.remove('hidden');
+
+      const endingPoseMap = {
+        emperor_ascension: 'emperor',
+        true_ending: 'pay',
+        good_ending: 'study',
+        frost_god_ending: 'freeze',
+        depressed_ending: 'freeze',
+        toolman_ending: 'type_one',
+        pie_king_ending: 'pie',
+        bankrupt_ending: 'sweat',
+        ktv_slap_ending: 'sweat',
+        zilong_2_ending: 'freeze',
+        isolated_ending: 'sweat',
+        unemployed_ending: 'sweat'
+      };
+      const endCanvas = document.getElementById('endingPixelCanvas');
+      if (endCanvas) {
+        const endStage = new XIJING.PixelStage(endCanvas, { mode: 'hero' });
+        endStage.setAction(endingPoseMap[ending.id] || 'idle', 0);
+      }
 
       document.getElementById('btnCopyReport').addEventListener('click', () => {
         const text = XIJING.buildShareText(s, ending, unlockedCount, totalEndings);
@@ -542,6 +672,21 @@
     els.btnStartGame.addEventListener('click', () => {
       els.splashOverlay.classList.add('hidden');
       startNewRun();
+    });
+
+    // Interactive click easter eggs on Pixel Junjie (both splash and in-game stage)
+    els.splashPixelCanvas.addEventListener('click', () => {
+      const nextAct = interactiveActions[easterIdx % interactiveActions.length];
+      easterIdx++;
+      splashStage.setAction(nextAct, 2200, 'idle');
+      XIJING.Sound.msgPop();
+    });
+
+    els.pixelStageBar.addEventListener('click', () => {
+      const nextAct = interactiveActions[easterIdx % interactiveActions.length];
+      easterIdx++;
+      setPixelReaction(nextAct, 2000);
+      XIJING.Sound.msgPop();
     });
 
     els.btnSplashDex.addEventListener('click', openDexModal);

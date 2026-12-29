@@ -319,9 +319,132 @@ html, body {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 10px 14px 8px;
-  gap: 8px;
+  padding: 8px 14px 8px;
+  gap: 7px;
   position: relative;
+}
+
+/* Live Anime Pixel Junjie Diorama Strip */
+.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+.pixel-stage-bar {
+  flex-shrink: 0;
+  background: var(--wx-surface);
+  border: 1px solid var(--wx-border);
+  border-radius: 14px;
+  padding: 5px 9px 5px 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  transition: transform 0.12s ease, border-color 0.2s ease;
+}
+
+.pixel-stage-bar:active {
+  transform: scale(0.985);
+}
+
+.pixel-diorama-wrap {
+  width: 120px;
+  height: 44px;
+  border-radius: 9px;
+  overflow: hidden;
+  border: 1.5px solid var(--wx-border);
+  flex-shrink: 0;
+  background: #DCECFB;
+}
+
+.pixel-diorama-wrap canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.pixel-stage-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pixel-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.pixel-action-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(7, 193, 96, 0.14);
+  color: var(--wx-green);
+}
+
+.pixel-action-badge.mood-warn {
+  background: rgba(250, 81, 81, 0.15);
+  color: var(--wx-danger);
+}
+
+.pixel-action-badge.mood-gold {
+  background: rgba(245, 158, 11, 0.18);
+  color: #D97706;
+}
+
+.pixel-tap-hint {
+  font-size: 10px;
+  color: var(--wx-text-muted);
+}
+
+.pixel-speech-line {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--wx-text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.splash-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.splash-pixel-canvas {
+  width: 84px;
+  height: 77px;
+  border-radius: 14px;
+  border: 2px solid var(--wx-border);
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.splash-hero-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pixel-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
 }
 
 .card-stage {
@@ -354,9 +477,9 @@ html, body {
   max-height: 365px;
   background: var(--wx-surface);
   border: 1px solid var(--wx-border);
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow: var(--card-shadow);
-  padding: 14px 16px;
+  padding: 11px 14px;
   display: flex;
   flex-direction: column;
   touch-action: none;
@@ -408,22 +531,22 @@ html, body {
 .card-meta {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding-bottom: 10px;
+  gap: 9px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--wx-border);
   flex-shrink: 0;
 }
 
 .card-avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
   background: var(--wx-surface-2);
   border: 1px solid var(--wx-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 20px;
   flex-shrink: 0;
 }
 
@@ -463,18 +586,18 @@ html, body {
 }
 
 .card-title {
-  margin-top: 11px;
-  font-size: 16px;
+  margin-top: 8px;
+  font-size: 15px;
   font-weight: 800;
-  line-height: 1.35;
+  line-height: 1.32;
   color: var(--wx-text);
   flex-shrink: 0;
 }
 
 .card-body {
-  margin-top: 9px;
-  font-size: 13.5px;
-  line-height: 1.62;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.54;
   color: var(--wx-text);
   opacity: 0.9;
   overflow-y: auto;
@@ -484,12 +607,12 @@ html, body {
 }
 
 .card-swipe-hint {
-  margin-top: 8px;
-  padding-top: 7px;
+  margin-top: 5px;
+  padding-top: 5px;
   border-top: 1px dashed var(--wx-border);
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--wx-text-muted);
   flex-shrink: 0;
 }
@@ -499,19 +622,19 @@ html, body {
   flex-shrink: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 9px;
+  gap: 8px;
 }
 
 .choice-btn {
-  border-radius: 14px;
-  padding: 9px 10px;
+  border-radius: 13px;
+  padding: 7px 9px;
   text-align: left;
   cursor: pointer;
   border: 1.5px solid;
   transition: transform 0.12s ease, box-shadow 0.15s ease;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .choice-btn:active {
@@ -556,7 +679,7 @@ html, body {
   border-top: 1px solid var(--wx-border);
   display: flex;
   flex-direction: column;
-  height: 148px;
+  height: 120px;
 }
 
 .group-feed-bar {

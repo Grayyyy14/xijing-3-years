@@ -107,13 +107,35 @@
     drawRoundRect(ctx, 40, 114, W - 80, 12, 6);
     ctx.fill();
 
-    // Emoji & Title
-    ctx.font = '64px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-    ctx.fillText(ending.emoji, 76, 206);
+    // Pixel Junjie Portrait & Title
+    const poseMap = {
+      emperor_ascension: 'emperor',
+      true_ending: 'pay',
+      good_ending: 'study',
+      frost_god_ending: 'freeze',
+      depressed_ending: 'freeze',
+      toolman_ending: 'type_one',
+      pie_king_ending: 'pie',
+      bankrupt_ending: 'sweat',
+      ktv_slap_ending: 'sweat',
+      zilong_2_ending: 'freeze',
+      isolated_ending: 'sweat',
+      unemployed_ending: 'sweat'
+    };
+    const pose = poseMap[ending.id] || 'idle';
+    if (global.XIJING && global.XIJING.renderJunjieToCanvas) {
+      ctx.fillStyle = '#E8F2EC';
+      drawRoundRect(ctx, 72, 146, 86, 86, 16);
+      ctx.fill();
+      global.XIJING.renderJunjieToCanvas(ctx, 75, 149, 80, pose, 0);
+    } else {
+      ctx.font = '64px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+      ctx.fillText(ending.emoji, 76, 206);
+    }
 
     ctx.fillStyle = '#111827';
     ctx.font = 'bold 34px "Microsoft YaHei", "PingFang SC", sans-serif';
-    const afterTitleY = wrapText(ctx, `《${ending.title}》`, 164, 178, 505, 44, 2);
+    const afterTitleY = wrapText(ctx, `《${ending.title}》`, 174, 178, 495, 44, 2);
 
     ctx.fillStyle = '#6B7280';
     ctx.font = '500 22px "Microsoft YaHei", "PingFang SC", sans-serif';

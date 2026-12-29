@@ -88,6 +88,20 @@
 
       <!-- Main Card Arena -->
       <main class="arena">
+        <!-- Live Anime Pixel Junjie Stage -->
+        <div class="pixel-stage-bar" id="pixelStageBar" title="点击俊杰触发互动彩蛋">
+          <div class="pixel-diorama-wrap">
+            <canvas id="pixelDioramaCanvas" class="pixel-canvas"></canvas>
+          </div>
+          <div class="pixel-stage-info">
+            <div class="pixel-stage-head">
+              <span class="pixel-action-badge" id="pixelActionBadge">待机中</span>
+              <span class="pixel-tap-hint">点他互动 ✨</span>
+            </div>
+            <div class="pixel-speech-line" id="pixelSpeechLine">西京学院日常营业中…</div>
+          </div>
+        </div>
+
         <div class="card-stage" id="cardStage">
           <div class="card-ghost"></div>
           <!-- Event card dynamically injected here -->
@@ -125,11 +139,16 @@
         <div class="group-feed-list" id="groupMiniList"></div>
       </section>
 
-      <!-- Start Splash Overlay -->
+      <!-- Start Splash Screen -->
       <div class="overlay" id="splashOverlay">
         <div class="splash-card">
-          <span class="splash-badge">王权式生存模拟 · 新石溪官方出品</span>
-          <h1 class="splash-title">《西京三年：零下三度的皇帝》</h1>
+          <div class="splash-hero-row">
+            <canvas id="splashPixelCanvas" class="pixel-canvas splash-pixel-canvas" title="点我切换动作"></canvas>
+            <div class="splash-hero-text">
+              <span class="splash-badge">王权式生存模拟 · 新石溪出品</span>
+              <h1 class="splash-title">《西京三年：零下三度的皇帝》</h1>
+            </div>
+          </div>
           <div class="splash-quote">
             “现实里一步步退让，退到零下几度的空教室里自我流放；精神上却能在原地登基，给每一次退场披上一件体面的龙袍。”
           </div>
@@ -171,6 +190,7 @@
   <script src="src/engine/state.js"></script>
   <script src="src/engine/poster.js"></script>
   <script src="src/ui/sound.js"></script>
+  <script src="src/ui/pixelJunjie.js"></script>
   <script src="src/ui/cardSwipe.js"></script>
   <script src="src/ui/groupFeed.js"></script>
   <script src="src/ui/qteModal.js"></script>

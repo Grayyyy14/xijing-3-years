@@ -84,7 +84,18 @@
       const avatar = document.createElement('span');
       avatar.className = 'mini-avatar';
       avatar.style.background = meta.bg;
-      avatar.textContent = meta.avatar;
+      if (meta.isSelf && global.XIJING && global.XIJING.createJunjieAvatar) {
+        if (!this._selfAvatarUrl) {
+          this._selfAvatarUrl = global.XIJING.createJunjieAvatar('idle');
+        }
+        const img = document.createElement('img');
+        img.className = 'pixel-avatar-img';
+        img.src = this._selfAvatarUrl;
+        img.alt = '11';
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = meta.avatar;
+      }
 
       const content = document.createElement('div');
       content.className = 'mini-content';
@@ -117,7 +128,18 @@
       const avatar = document.createElement('div');
       avatar.className = 'drawer-avatar';
       avatar.style.background = meta.bg;
-      avatar.textContent = meta.avatar;
+      if (meta.isSelf && global.XIJING && global.XIJING.createJunjieAvatar) {
+        if (!this._selfAvatarUrl) {
+          this._selfAvatarUrl = global.XIJING.createJunjieAvatar('idle');
+        }
+        const img = document.createElement('img');
+        img.className = 'pixel-avatar-img';
+        img.src = this._selfAvatarUrl;
+        img.alt = '11';
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = meta.avatar;
+      }
 
       const body = document.createElement('div');
       body.className = 'drawer-body';
